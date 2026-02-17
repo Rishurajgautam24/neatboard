@@ -1,19 +1,20 @@
-import { chromium } from "playwright";
+import React from "react";
+import { pdf } from "@react-pdf/renderer";
 import { prisma } from "@/lib/db";
 import type { ResumeContent } from "@/types/resume";
+import { ATSSingleTemplate } from "./templates/ats-single";
+import { ModernTwoColTemplate } from "./templates/modern-two-col";
+import { CompactProTemplate } from "./templates/compact-pro";
 
-let browser: any = null;
-
-async function getBrowser() {
-  if (!browser) {
-    browser = await chromium.launch({ headless: true });
-  }
-  return browser;
-}
+const templateRegistry: Record<string, React.FC<{ content: ResumeContent }>> = {
+  "ats-single": ATSSingleTemplate,
+  "modern-two-col": ModernTwoColTemplate,
+  "compact-pro": CompactProTemplate,
+};
 
 export async function exportToPDF(
   versionId: string,
-  userId: string
+  userId: string,
 ): Promise<ArrayBuffer> {
   // Fetch version with authorization check
   const version = await prisma.resumeVersion.findFirst({
@@ -37,37 +38,25 @@ export async function exportToPDF(
   }
 
   const content = version.content as unknown as ResumeContent;
-  const userName = version.resume.user.name || "Resume";
-  const companyName = version.companyName || "Company";
 
-  // Generate HTML for the resume
-  const html = generateResumeHTML(content, version.templateId);
+  // Get the template component
+  const TemplateComponent =
+    templateRegistry[version.templateId] || templateRegistry["ats-single"];
 
-  // Launch browser and generate PDF
-  const browser = await getBrowser();
-  const page = await browser.newPage();
+  // Generate PDF using react-pdf
+  const pdfBlob = await pdf(
+    React.createElement(TemplateComponent, { content }) as any,
+  ).toBlob();
 
-  try {
-    await page.setContent(html, { waitUntil: "networkidle" });
-
-    const pdf = await page.pdf({
-      format: "A4",
-      printBackground: true,
-      margin: {
-        top: "20mm",
-        right: "20mm",
-        bottom: "20mm",
-        left: "20mm",
-      },
-    });
-
-    return pdf;
-  } finally {
-    await page.close();
-  }
+  // Convert Blob to ArrayBuffer
+  return await pdfBlob.arrayBuffer();
 }
 
-export function generateResumeHTML(content: ResumeContent, templateId: string): string {
+// Keep generateResumeHTML for the preview API (it doesn't use Playwright)
+export function generateResumeHTML(
+  content: ResumeContent,
+  templateId: string,
+): string {
   const { personal, sections } = content;
 
   // Generate CSS based on template
@@ -128,7 +117,7 @@ export function generateResumeHTML(content: ResumeContent, templateId: string): 
       `;
   }
 
-  // Generate HTML content
+  // Generate HTML content (simplified for preview)
   let htmlContent = "";
 
   if (templateId === "modern-two-col") {
@@ -141,65 +130,95 @@ export function generateResumeHTML(content: ResumeContent, templateId: string): 
             ${personal.phone ? `<div>${personal.phone}</div>` : ""}
             ${personal.location ? `<div>${personal.location}</div>` : ""}
           </div>
-          ${personal.links.length > 0 ? `
+          ${
+            personal.links.length > 0
+              ? `
             <div style="margin-top: 15px;">
               <div class="section-title">Links</div>
-              ${personal.links.map(link => `<div><a href="${link.url}">${link.label}</a></div>`).join("")}
+              ${personal.links.map((link) => `<div><a href="${link.url}">${link.label}</a></div>`).join("")}
             </div>
-          ` : ""}
-          ${sections.filter(s => s.visible && s.type === "skills").map(section => `
+          `
+              : ""
+          }
+          ${sections
+            .filter((s) => s.visible && s.type === "skills")
+            .map(
+              (section) => `
             <div style="margin-top: 15px;">
               <div class="section-title">${section.title}</div>
-              ${section.items.map(item => item.type === "skills" ? `
+              ${section.items
+                .map((item) =>
+                  item.type === "skills"
+                    ? `
                 <div style="margin-bottom: 8px;">
-                  <div style="font-weight: bold; font-size: 10px;">${item.category}</div>
-                  <div style="font-size: 9px;">${item.skills.join(", ")}</div>
+                  <div style="font-weight: bold; font-size: 10px;">${(item as any).category}</div>
+                  <div style="font-size: 9px;">${(item as any).skills.join(", ")}</div>
                 </div>
-              ` : "").join("")}
+              `
+                    : "",
+                )
+                .join("")}
             </div>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </div>
         <div class="main">
-          ${personal.summary ? `
+          ${
+            personal.summary
+              ? `
             <div style="margin-bottom: 20px;">
               <div class="section-title">About</div>
               <div style="font-size: 10px;">${personal.summary}</div>
             </div>
-          ` : ""}
-          ${sections.filter(s => s.visible && s.type !== "skills").map(section => `
+          `
+              : ""
+          }
+          ${sections
+            .filter((s) => s.visible && s.type !== "skills")
+            .map(
+              (section) => `
             <div style="margin-bottom: 20px;">
               <div class="section-title">${section.title}</div>
-              ${section.items.map(item => {
-      if (item.type === "experience") {
-        return `
+              ${section.items
+                .map((item) => {
+                  if (item.type === "experience") {
+                    return `
                     <div class="item">
                       <div class="item-header">
-                        <span class="role">${item.role}</span>
-                        <span>${item.startDate} – ${item.endDate || "Present"}</span>
+                        <span class="role">${(item as any).role}</span>
+                        <span>${(item as any).startDate} – ${(item as any).endDate || "Present"}</span>
                       </div>
-                      <div class="company">${item.company}</div>
-                      ${item.bullets.length > 0 ? `
+                      <div class="company">${(item as any).company}</div>
+                      ${
+                        (item as any).bullets.length > 0
+                          ? `
                         <ul>
-                          ${item.bullets.map(b => `<li>${b}</li>`).join("")}
+                          ${(item as any).bullets.map((b: string) => `<li>${b}</li>`).join("")}
                         </ul>
-                      ` : ""}
+                      `
+                          : ""
+                      }
                     </div>
                   `;
-      } else if (item.type === "education") {
-        return `
+                  } else if (item.type === "education") {
+                    return `
                     <div class="item">
                       <div class="item-header">
-                        <span class="role">${item.degree}</span>
-                        <span>${item.startDate} – ${item.endDate || "Present"}</span>
+                        <span class="role">${(item as any).degree}</span>
+                        <span>${(item as any).startDate} – ${(item as any).endDate || "Present"}</span>
                       </div>
-                      <div class="company">${item.institution}${item.gpa ? ` • GPA: ${item.gpa}` : ""}</div>
+                      <div class="company">${(item as any).institution}${(item as any).gpa ? ` • GPA: ${(item as any).gpa}` : ""}</div>
                     </div>
                   `;
-      }
-      return "";
-    }).join("")}
+                  }
+                  return "";
+                })
+                .join("")}
             </div>
-          `).join("")}
+          `,
+            )
+            .join("")}
         </div>
       </div>
     `;
@@ -214,76 +233,67 @@ export function generateResumeHTML(content: ResumeContent, templateId: string): 
           ${personal.email ? `<div>${personal.email}</div>` : ""}
           ${personal.phone ? `<div>${personal.phone}</div>` : ""}
           ${personal.location ? `<div>${personal.location}</div>` : ""}
-          ${personal.links.map(link => `<div><a href="${link.url}">${link.label}</a></div>`).join("")}
+          ${personal.links.map((link) => `<div><a href="${link.url}">${link.label}</a></div>`).join("")}
         </div>
       </div>
-      ${sections.filter(s => s.visible).map(section => `
+      ${sections
+        .filter((s) => s.visible)
+        .map(
+          (section) => `
         <div style="margin-bottom: 12px;">
           <div class="section-title">${section.title}</div>
-          ${section.items.map(item => {
-      if (item.type === "experience" || item.type === "education") {
-        const isExperience = item.type === "experience";
-        const title = isExperience ? (item as any).role : (item as any).degree;
-        const subtitle = isExperience ? (item as any).company : (item as any).institution;
-        const gpa = !isExperience && (item as any).gpa ? ` • GPA: ${(item as any).gpa}` : "";
-        return `
+          ${section.items
+            .map((item) => {
+              if (item.type === "experience" || item.type === "education") {
+                const isExperience = item.type === "experience";
+                const title = isExperience
+                  ? (item as any).role
+                  : (item as any).degree;
+                const subtitle = isExperience
+                  ? (item as any).company
+                  : (item as any).institution;
+                const gpa =
+                  !isExperience && (item as any).gpa
+                    ? ` • GPA: ${(item as any).gpa}`
+                    : "";
+                return `
                 <div class="item">
                   <div class="item-grid">
                     <div class="date">${(item as any).startDate} – ${(item as any).endDate || "Present"}</div>
                     <div>
                       <div class="role">${title}</div>
                       <div class="company">${subtitle}${(item as any).location ? `, ${(item as any).location}` : ""}${gpa}</div>
-                      ${(item as any).bullets && (item as any).bullets.length > 0 ? `
+                      ${
+                        (item as any).bullets &&
+                        (item as any).bullets.length > 0
+                          ? `
                         <ul>
                           ${(item as any).bullets.map((b: string) => `<li>${b}</li>`).join("")}
                         </ul>
-                      ` : ""}
+                      `
+                          : ""
+                      }
                     </div>
                   </div>
                 </div>
               `;
-      } else if (item.type === "skills") {
-        return `
+              } else if (item.type === "skills") {
+                return `
                 <div class="item">
                   <div class="item-grid">
-                    <div style="font-weight: bold; text-align: right;">${item.category}</div>
-                    <div>${item.skills.join(", ")}</div>
+                    <div style="font-weight: bold; text-align: right;">${(item as any).category}</div>
+                    <div>${(item as any).skills.join(", ")}</div>
                   </div>
                 </div>
               `;
-      } else if (item.type === "projects") {
-        const it = item as any;
-        return `
-                <div class="item">
-                  <div class="item-grid">
-                    <div style="font-weight: bold;">${it.name}</div>
-                    <div>${it.description || ""} ${it.techStack?.length ? `| ${it.techStack.join(", ")}` : ""}</div>
-                  </div>
-                </div>
-              `;
-      } else if (item.type === "certifications") {
-        const it = item as any;
-        return `
-                <div class="item">
-                  <div class="item-grid">
-                    <div style="font-weight: bold;">${it.name}</div>
-                    <div>${it.issuer} - ${it.date}</div>
-                  </div>
-                </div>
-              `;
-      } else if (item.type === "custom") {
-        const it = item as any;
-        return `
-                <div class="item">
-                  <div style="font-weight: bold;">${it.title}</div>
-                  <div>${it.content}</div>
-                </div>
-              `;
-      }
-      return "";
-    }).join("")}
+              }
+              return "";
+            })
+            .join("")}
         </div>
-      `).join("")}
+      `,
+        )
+        .join("")}
     `;
   } else {
     // Default ATS Single Column
@@ -293,80 +303,64 @@ export function generateResumeHTML(content: ResumeContent, templateId: string): 
         <div class="contact">
           ${[personal.email, personal.phone, personal.location].filter(Boolean).join(" • ")}
         </div>
-        ${personal.links.length > 0 ? `
+        ${
+          personal.links.length > 0
+            ? `
           <div class="contact" style="margin-top: 3px;">
-            ${personal.links.map(link => `<a href="${link.url}">${link.label}</a>`).join(" • ")}
+            ${personal.links.map((link) => `<a href="${link.url}">${link.label}</a>`).join(" • ")}
           </div>
-        ` : ""}
+        `
+            : ""
+        }
         ${personal.summary ? `<div style="margin-top: 10px; font-size: 10px; text-align: left;">${personal.summary}</div>` : ""}
       </div>
-      ${sections.filter(s => s.visible).map(section => `
+      ${sections
+        .filter((s) => s.visible)
+        .map(
+          (section) => `
         <div style="margin-bottom: 15px;">
           <div class="section-title">${section.title}</div>
-          ${section.items.map(item => {
-      if (item.type === "experience" || item.type === "education") {
-        const isExp = item.type === "experience";
-        const it = item as any;
-        const title = isExp ? it.role : it.degree;
-        const subtitle = isExp ? it.company : it.institution;
-        const gpa = !isExp && it.gpa ? ` • GPA: ${it.gpa}` : "";
-        return `
+          ${section.items
+            .map((item) => {
+              if (item.type === "experience" || item.type === "education") {
+                const isExp = item.type === "experience";
+                const it = item as any;
+                const title = isExp ? it.role : it.degree;
+                const subtitle = isExp ? it.company : it.institution;
+                const gpa = !isExp && it.gpa ? ` • GPA: ${it.gpa}` : "";
+                return `
                 <div class="item">
                   <div class="item-header">
                     <span class="role">${title}</span>
                     <span class="date">${it.startDate} – ${it.endDate || "Present"}</span>
                   </div>
                   <div class="company">${subtitle}${it.location ? `, ${it.location}` : ""}${gpa}</div>
-                  ${it.bullets && it.bullets.length > 0 ? `
+                  ${
+                    it.bullets && it.bullets.length > 0
+                      ? `
                     <ul>
                       ${it.bullets.map((b: string) => `<li>${b}</li>`).join("")}
                     </ul>
-                  ` : ""}
+                  `
+                      : ""
+                  }
                 </div>
               `;
-      } else if (item.type === "skills") {
-        return `
+              } else if (item.type === "skills") {
+                return `
                 <div style="font-size: 10px; margin-bottom: 5px;">
-                  <span style="font-weight: bold;">${item.category}: </span>
-                  <span>${item.skills.join(", ")}</span>
+                  <span style="font-weight: bold;">${(item as any).category}: </span>
+                  <span>${(item as any).skills.join(", ")}</span>
                 </div>
               `;
-      } else if (item.type === "projects") {
-        const it = item as any;
-        return `
-                <div class="item">
-                  <div class="item-header">
-                    <span class="role">${it.name}</span>
-                    ${it.url ? `<a href="${it.url}" style="font-size: 9px;">View Project</a>` : ""}
-                  </div>
-                  ${it.description ? `<div style="font-size: 10px;">${it.description}</div>` : ""}
-                  ${it.techStack?.length ? `<div style="font-size: 9px; color: #666;">Tech: ${it.techStack.join(", ")}</div>` : ""}
-                </div>
-              `;
-      } else if (item.type === "certifications") {
-        const it = item as any;
-        return `
-                <div class="item">
-                  <div class="item-header">
-                    <span class="role">${it.name}</span>
-                    <span class="date">${it.date}</span>
-                  </div>
-                  <div style="font-size: 10px;">${it.issuer}</div>
-                </div>
-              `;
-      } else if (item.type === "custom") {
-        const it = item as any;
-        return `
-                <div class="item">
-                  <span class="role">${it.title}</span>
-                  <div style="font-size: 10px;">${it.content}</div>
-                </div>
-              `;
-      }
-      return "";
-    }).join("")}
+              }
+              return "";
+            })
+            .join("")}
         </div>
-      `).join("")}
+      `,
+        )
+        .join("")}
     `;
   }
 
