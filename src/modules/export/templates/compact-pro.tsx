@@ -1,5 +1,12 @@
 import React from "react";
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  View,
+  Text,
+  StyleSheet,
+  Link,
+} from "@react-pdf/renderer";
 import type {
   ResumeContent,
   SectionItem,
@@ -16,57 +23,71 @@ const styles = StyleSheet.create({
     fontFamily: "Helvetica",
     fontSize: 9,
     lineHeight: 1.3,
-    padding: "20mm",
+    paddingTop: "12mm",
+    paddingBottom: "12mm",
+    paddingLeft: "12mm",
+    paddingRight: "12mm",
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    borderBottomWidth: 2,
-    borderBottomColor: "#333",
-    paddingBottom: 10,
-    marginBottom: 15,
+    alignItems: "flex-start",
+    paddingBottom: 4,
+    marginBottom: 6,
   },
   headerLeft: {
     flex: 1,
+    paddingRight: 15,
   },
   headerRight: {
     textAlign: "right",
+    paddingTop: 4,
   },
   name: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: "bold",
+    marginBottom: 4,
   },
   summary: {
     fontSize: 9,
-    color: "#666",
-    marginTop: 3,
+    color: "#666666",
+    marginTop: 6,
+    lineHeight: 1.4,
   },
   contactInfo: {
     fontSize: 9,
     marginBottom: 2,
+    color: "#333333",
+  },
+  link: {
+    fontSize: 9,
+    color: "#2563eb",
+    marginBottom: 2,
+    textDecoration: "none",
   },
   sectionTitle: {
     fontSize: 11,
     fontWeight: "bold",
     textTransform: "uppercase",
     borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
+    borderBottomColor: "#cccccc",
+    borderBottomStyle: "solid",
     paddingBottom: 2,
-    marginBottom: 8,
-    marginTop: 12,
+    marginBottom: 6,
+    marginTop: 8,
   },
   item: {
-    marginBottom: 8,
+    marginBottom: 6,
   },
   itemGrid: {
     flexDirection: "row",
-    gap: 10,
+    gap: 12,
   },
   dateCol: {
-    width: 80,
+    width: 85,
     textAlign: "right",
     fontSize: 9,
-    color: "#666",
+    color: "#666666",
   },
   contentCol: {
     flex: 1,
@@ -77,18 +98,21 @@ const styles = StyleSheet.create({
   },
   company: {
     fontSize: 9,
+    color: "#444444",
+    marginBottom: 2,
   },
   bullet: {
     flexDirection: "row",
     fontSize: 9,
     marginBottom: 1,
-    paddingLeft: 8,
+    paddingLeft: 12,
   },
   bulletDot: {
-    width: 6,
+    width: 8,
+    fontSize: 9,
   },
   skillsCategory: {
-    width: 80,
+    width: 85,
     textAlign: "right",
     fontWeight: "bold",
     fontSize: 9,
@@ -138,7 +162,9 @@ function EducationItemComponent({ item }: { item: EducationItem }) {
             {item.location ? `, ${item.location}` : ""}
           </Text>
           {item.gpa && (
-            <Text style={{ fontSize: 9, color: "#666" }}>GPA: {item.gpa}</Text>
+            <Text style={{ fontSize: 9, color: "#666666" }}>
+              GPA: {item.gpa}
+            </Text>
           )}
         </View>
       </View>
@@ -165,7 +191,7 @@ function ProjectsItemComponent({ item }: { item: ProjectsItem }) {
         <View style={styles.contentCol}>
           <Text style={{ fontSize: 9 }}>{item.description}</Text>
           {item.techStack.length > 0 && (
-            <Text style={{ fontSize: 9, color: "#666" }}>
+            <Text style={{ fontSize: 9, color: "#666666", marginTop: 2 }}>
               | {item.techStack.join(", ")}
             </Text>
           )}
@@ -184,6 +210,14 @@ function CertificationsItemComponent({ item }: { item: CertificationsItem }) {
           <Text style={styles.role}>
             {item.name} - {item.issuer}
           </Text>
+          {item.url && (
+            <Link
+              src={item.url}
+              style={{ fontSize: 8, color: "#2563eb", marginTop: 2 }}
+            >
+              View Certificate
+            </Link>
+          )}
         </View>
       </View>
     </View>
@@ -245,12 +279,9 @@ export function CompactProTemplate({ content }: { content: ResumeContent }) {
               <Text style={styles.contactInfo}>{personal.location}</Text>
             )}
             {personal.links.map((link) => (
-              <Text
-                key={link.id}
-                style={{ ...styles.contactInfo, color: "#2563eb" }}
-              >
+              <Link key={link.id} src={link.url} style={styles.link}>
                 {link.label}
-              </Text>
+              </Link>
             ))}
           </View>
         </View>

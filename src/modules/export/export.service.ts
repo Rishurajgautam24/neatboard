@@ -65,55 +65,55 @@ export function generateResumeHTML(
     case "ats-single":
       templateStyles = `
         body { font-family: 'Georgia', serif; }
-        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
+        .header { text-align: center; padding-bottom: 8px; margin-bottom: 12px; }
         h1 { font-size: 24px; font-weight: bold; margin-bottom: 8px; }
         .contact { font-size: 11px; }
-        .section-title { font-size: 14px; font-weight: bold; border-bottom: 1px solid #666; padding-bottom: 3px; margin-bottom: 10px; }
-        .item { margin-bottom: 12px; }
+        .section-title { font-size: 14px; font-weight: bold; border-bottom: 1px solid #666; padding-bottom: 2px; margin-bottom: 6px; margin-top: 10px; }
+        .item { margin-bottom: 8px; }
         .item-header { display: flex; justify-content: space-between; }
         .role { font-weight: bold; }
         .date { font-size: 10px; color: #666; }
         .company { font-size: 11px; }
-        ul { margin: 5px 0; padding-left: 20px; }
-        li { font-size: 10px; margin-bottom: 2px; }
+        ul { margin: 3px 0; padding-left: 15px; }
+        li { font-size: 10px; margin-bottom: 1px; }
       `;
       break;
     case "modern-two-col":
       templateStyles = `
         body { font-family: 'Arial', sans-serif; }
-        .container { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
-        .sidebar { background: #f5f5f5; padding: 15px; }
-        .main { padding: 15px; }
-        .header { text-align: center; margin-bottom: 20px; }
-        h1 { font-size: 22px; color: #2563eb; margin-bottom: 5px; }
-        .section-title { font-size: 13px; color: #2563eb; font-weight: bold; margin-bottom: 10px; }
-        .item { margin-bottom: 10px; }
+        .container { display: grid; grid-template-columns: 1fr 2fr; gap: 15px; }
+        .sidebar { background: #f5f5f5; padding: 12px; }
+        .main { padding: 12px 15px; }
+        .header { text-align: center; margin-bottom: 10px; }
+        h1 { font-size: 18px; color: #2563eb; margin-bottom: 4px; }
+        .section-title { font-size: 12px; color: #2563eb; font-weight: bold; margin-bottom: 6px; margin-top: 10px; }
+        .item { margin-bottom: 8px; }
         .item-header { display: flex; justify-content: space-between; font-size: 11px; }
         .role { font-weight: bold; }
-        ul { margin: 5px 0; padding-left: 15px; }
-        li { font-size: 9px; margin-bottom: 2px; }
+        ul { margin: 3px 0; padding-left: 12px; }
+        li { font-size: 9px; margin-bottom: 0; }
       `;
       break;
     case "compact-pro":
       templateStyles = `
         body { font-family: 'Helvetica', sans-serif; font-size: 10px; line-height: 1.3; }
-        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 15px; }
+        .header { display: flex; justify-content: space-between; padding-bottom: 8px; margin-bottom: 10px; }
         .header-left h1 { font-size: 20px; font-weight: bold; margin: 0; }
         .header-right { text-align: right; font-size: 9px; }
-        .section-title { font-size: 11px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #ccc; padding-bottom: 2px; margin-bottom: 8px; }
-        .item { margin-bottom: 8px; }
-        .item-grid { display: grid; grid-template-columns: 80px 1fr; gap: 10px; }
+        .section-title { font-size: 11px; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #ccc; padding-bottom: 2px; margin-bottom: 6px; margin-top: 8px; }
+        .item { margin-bottom: 6px; }
+        .item-grid { display: grid; grid-template-columns: 85px 1fr; gap: 10px; }
         .date { text-align: right; font-size: 9px; color: #666; }
         .role { font-weight: bold; font-size: 10px; }
         .company { font-size: 9px; }
-        ul { margin: 3px 0; padding-left: 15px; }
-        li { font-size: 9px; margin-bottom: 1px; }
+        ul { margin: 2px 0; padding-left: 12px; }
+        li { font-size: 9px; margin-bottom: 0; }
       `;
       break;
     default:
       templateStyles = `
         body { font-family: 'Georgia', serif; }
-        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
+        .header { text-align: center; padding-bottom: 8px; margin-bottom: 12px; }
       `;
   }
 
@@ -133,7 +133,7 @@ export function generateResumeHTML(
           ${
             personal.links.length > 0
               ? `
-            <div style="margin-top: 15px;">
+            <div style="margin-top: 10px;">
               <div class="section-title">Links</div>
               ${personal.links.map((link) => `<div><a href="${link.url}">${link.label}</a></div>`).join("")}
             </div>
@@ -144,13 +144,13 @@ export function generateResumeHTML(
             .filter((s) => s.visible && s.type === "skills")
             .map(
               (section) => `
-            <div style="margin-top: 15px;">
+            <div style="margin-top: 10px;">
               <div class="section-title">${section.title}</div>
               ${section.items
                 .map((item) =>
                   item.type === "skills"
                     ? `
-                <div style="margin-bottom: 8px;">
+                <div style="margin-bottom: 6px;">
                   <div style="font-weight: bold; font-size: 10px;">${(item as any).category}</div>
                   <div style="font-size: 9px;">${(item as any).skills.join(", ")}</div>
                 </div>
@@ -167,7 +167,7 @@ export function generateResumeHTML(
           ${
             personal.summary
               ? `
-            <div style="margin-bottom: 20px;">
+            <div style="margin-bottom: 10px;">
               <div class="section-title">About</div>
               <div style="font-size: 10px;">${personal.summary}</div>
             </div>
@@ -178,7 +178,7 @@ export function generateResumeHTML(
             .filter((s) => s.visible && s.type !== "skills")
             .map(
               (section) => `
-            <div style="margin-bottom: 20px;">
+            <div style="margin-bottom: 10px;">
               <div class="section-title">${section.title}</div>
               ${section.items
                 .map((item) => {
@@ -211,6 +211,46 @@ export function generateResumeHTML(
                       <div class="company">${(item as any).institution}${(item as any).gpa ? ` • GPA: ${(item as any).gpa}` : ""}</div>
                     </div>
                   `;
+                  } else if (item.type === "projects") {
+                    const it = item as any;
+                    return `
+                    <div class="item">
+                      <div class="item-header">
+                        <span class="role">${it.name}</span>
+                        ${it.url ? `<a href="${it.url}" style="font-size: 9px;">View</a>` : ""}
+                      </div>
+                      ${it.description ? `<div style="font-size: 10px; margin-bottom: 2px;">${it.description}</div>` : ""}
+                      ${it.techStack?.length ? `<div style="font-size: 9px; color: #666; margin-bottom: 2px;">Tech: ${it.techStack.join(", ")}</div>` : ""}
+                      ${
+                        it.bullets && it.bullets.length > 0
+                          ? `
+                        <ul style="margin-top: 2px;">
+                          ${it.bullets.map((b: string) => `<li style="font-size: 9px;">${b}</li>`).join("")}
+                        </ul>
+                      `
+                          : ""
+                      }
+                    </div>
+                  `;
+                  } else if (item.type === "certifications") {
+                    const it = item as any;
+                    return `
+                    <div class="item">
+                      <div class="item-header">
+                        <span class="role">${it.name}</span>
+                        <span>${it.date}</span>
+                      </div>
+                      <div class="company">${it.issuer}</div>
+                    </div>
+                  `;
+                  } else if (item.type === "custom") {
+                    const it = item as any;
+                    return `
+                    <div class="item">
+                      <span class="role">${it.title}</span>
+                      <div style="font-size: 10px;">${it.content}</div>
+                    </div>
+                  `;
                   }
                   return "";
                 })
@@ -240,7 +280,7 @@ export function generateResumeHTML(
         .filter((s) => s.visible)
         .map(
           (section) => `
-        <div style="margin-bottom: 12px;">
+        <div style="margin-bottom: 6px;">
           <div class="section-title">${section.title}</div>
           ${section.items
             .map((item) => {
@@ -283,6 +323,47 @@ export function generateResumeHTML(
                   <div class="item-grid">
                     <div style="font-weight: bold; text-align: right;">${(item as any).category}</div>
                     <div>${(item as any).skills.join(", ")}</div>
+                  </div>
+                </div>
+              `;
+              } else if (item.type === "projects") {
+                const it = item as any;
+                return `
+                <div class="item">
+                  <div class="item-grid">
+                    <div style="font-weight: bold; text-align: right;">${it.name}</div>
+                    <div>
+                      ${it.description || ""}${it.techStack?.length ? ` | ${it.techStack.join(", ")}` : ""}
+                      ${
+                        it.bullets && it.bullets.length > 0
+                          ? `
+                        <ul style="margin-top: 2px; padding-left: 10px;">
+                          ${it.bullets.map((b: string) => `<li style="font-size: 8px; margin-bottom: 0;">${b}</li>`).join("")}
+                        </ul>
+                      `
+                          : ""
+                      }
+                    </div>
+                  </div>
+                </div>
+              `;
+              } else if (item.type === "certifications") {
+                const it = item as any;
+                return `
+                <div class="item">
+                  <div class="item-grid">
+                    <div style="font-weight: bold; text-align: right;">${it.date}</div>
+                    <div><span style="font-weight: bold;">${it.name}</span> - ${it.issuer}</div>
+                  </div>
+                </div>
+              `;
+              } else if (item.type === "custom") {
+                const it = item as any;
+                return `
+                <div class="item">
+                  <div class="item-grid">
+                    <div style="font-weight: bold; text-align: right;">${it.title}</div>
+                    <div>${it.content}</div>
                   </div>
                 </div>
               `;
@@ -351,6 +432,46 @@ export function generateResumeHTML(
                 <div style="font-size: 10px; margin-bottom: 5px;">
                   <span style="font-weight: bold;">${(item as any).category}: </span>
                   <span>${(item as any).skills.join(", ")}</span>
+                </div>
+              `;
+              } else if (item.type === "projects") {
+                const it = item as any;
+                return `
+                <div class="item">
+                  <div class="item-header">
+                    <span class="role">${it.name}</span>
+                    ${it.url ? `<a href="${it.url}" style="font-size: 9px;">View Project</a>` : ""}
+                  </div>
+                  ${it.description ? `<div style="font-size: 10px; margin-bottom: 2px;">${it.description}</div>` : ""}
+                  ${it.techStack?.length ? `<div style="font-size: 9px; color: #666; margin-bottom: 2px;">Tech: ${it.techStack.join(", ")}</div>` : ""}
+                  ${
+                    it.bullets && it.bullets.length > 0
+                      ? `
+                    <ul style="margin-top: 2px; padding-left: 15px;">
+                      ${it.bullets.map((b: string) => `<li style="font-size: 9px; margin-bottom: 1px;">${b}</li>`).join("")}
+                    </ul>
+                  `
+                      : ""
+                  }
+                </div>
+              `;
+              } else if (item.type === "certifications") {
+                const it = item as any;
+                return `
+                <div class="item">
+                  <div class="item-header">
+                    <span class="role">${it.name}</span>
+                    <span class="date">${it.date}</span>
+                  </div>
+                  <div style="font-size: 10px;">${it.issuer}</div>
+                </div>
+              `;
+              } else if (item.type === "custom") {
+                const it = item as any;
+                return `
+                <div class="item">
+                  <span class="role">${it.title}</span>
+                  <div style="font-size: 10px;">${it.content}</div>
                 </div>
               `;
               }

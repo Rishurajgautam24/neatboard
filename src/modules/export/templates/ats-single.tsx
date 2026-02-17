@@ -1,5 +1,12 @@
 import React from "react";
-import { Document, Page, View, Text, StyleSheet } from "@react-pdf/renderer";
+import {
+  Document,
+  Page,
+  View,
+  Text,
+  StyleSheet,
+  Link,
+} from "@react-pdf/renderer";
 import type {
   ResumeContent,
   SectionItem,
@@ -13,17 +20,17 @@ import type {
 
 const styles = StyleSheet.create({
   page: {
-    padding: "20mm",
+    paddingTop: "12mm",
+    paddingBottom: "12mm",
+    paddingLeft: "12mm",
+    paddingRight: "12mm",
     fontFamily: "Times-Roman",
     fontSize: 11,
   },
   header: {
     textAlign: "center",
-    borderBottomWidth: 2,
-    borderBottomColor: "#000",
-    borderBottomStyle: "solid",
-    paddingBottom: 15,
-    marginBottom: 20,
+    paddingBottom: 6,
+    marginBottom: 2,
   },
   name: {
     fontSize: 24,
@@ -37,35 +44,46 @@ const styles = StyleSheet.create({
   links: {
     fontSize: 11,
     marginTop: 3,
+    color: "#2563eb",
+  },
+  link: {
+    color: "#2563eb",
+    textDecoration: "none",
   },
   summary: {
     fontSize: 10,
-    marginTop: 10,
+    marginTop: 6,
+    marginBottom: 2,
     textAlign: "left",
+    lineHeight: 1.3,
   },
   sectionTitle: {
     fontSize: 14,
     fontWeight: "bold",
     borderBottomWidth: 1,
-    borderBottomColor: "#666",
-    paddingBottom: 3,
-    marginBottom: 10,
-    marginTop: 15,
+    borderBottomColor: "#666666",
+    borderBottomStyle: "solid",
+    paddingBottom: 2,
+    marginBottom: 4,
+    marginTop: 4,
   },
   item: {
-    marginBottom: 10,
+    marginBottom: 5,
   },
   itemHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "flex-start",
   },
   role: {
     fontWeight: "bold",
     fontSize: 11,
+    flex: 1,
   },
   date: {
     fontSize: 10,
-    color: "#666",
+    color: "#666666",
+    textAlign: "right",
   },
   company: {
     fontSize: 11,
@@ -74,14 +92,19 @@ const styles = StyleSheet.create({
   bullet: {
     flexDirection: "row",
     fontSize: 10,
-    marginBottom: 2,
-    paddingLeft: 10,
+    marginBottom: 1,
+    paddingLeft: 15,
   },
   bulletDot: {
-    width: 8,
+    width: 12,
+    fontSize: 10,
   },
   skillsCategory: {
     fontWeight: "bold",
+    fontSize: 10,
+  },
+  skillsText: {
+    fontSize: 10,
   },
 });
 
@@ -134,10 +157,10 @@ function EducationItemComponent({ item }: { item: EducationItem }) {
 
 function SkillsItemComponent({ item }: { item: SkillsItem }) {
   return (
-    <View style={{ marginBottom: 5 }}>
+    <View style={{ marginBottom: 8 }}>
       <Text>
         <Text style={styles.skillsCategory}>{item.category}: </Text>
-        <Text>{item.skills.join(", ")}</Text>
+        <Text style={styles.skillsText}>{item.skills.join(", ")}</Text>
       </Text>
     </View>
   );
@@ -149,16 +172,18 @@ function ProjectsItemComponent({ item }: { item: ProjectsItem }) {
       <View style={styles.itemHeader}>
         <Text style={styles.role}>{item.name}</Text>
         {item.url && (
-          <Text style={{ fontSize: 9, color: "#2563eb" }}>View Project</Text>
+          <Link src={item.url} style={{ fontSize: 9, color: "#2563eb" }}>
+            View Project
+          </Link>
         )}
       </View>
       {item.description && (
-        <Text style={{ fontSize: 10, marginBottom: 3 }}>
+        <Text style={{ fontSize: 10, marginBottom: 3, lineHeight: 1.3 }}>
           {item.description}
         </Text>
       )}
       {item.techStack.length > 0 && (
-        <Text style={{ fontSize: 9, color: "#666", marginBottom: 3 }}>
+        <Text style={{ fontSize: 9, color: "#666666", marginBottom: 3 }}>
           Tech: {item.techStack.join(", ")}
         </Text>
       )}
@@ -181,7 +206,12 @@ function CertificationsItemComponent({ item }: { item: CertificationsItem }) {
       </View>
       <Text style={styles.company}>{item.issuer}</Text>
       {item.url && (
-        <Text style={{ fontSize: 9, color: "#2563eb" }}>View Certificate</Text>
+        <Link
+          src={item.url}
+          style={{ fontSize: 9, color: "#2563eb", marginTop: 2 }}
+        >
+          View Certificate
+        </Link>
       )}
     </View>
   );
@@ -191,7 +221,9 @@ function CustomItemComponent({ item }: { item: CustomItem }) {
   return (
     <View style={styles.item}>
       <Text style={styles.role}>{item.title}</Text>
-      <Text style={{ fontSize: 10, marginTop: 3 }}>{item.content}</Text>
+      <Text style={{ fontSize: 10, marginTop: 3, lineHeight: 1.4 }}>
+        {item.content}
+      </Text>
     </View>
   );
 }
@@ -230,9 +262,25 @@ export function ATSSingleTemplate({ content }: { content: ResumeContent }) {
               .join(" • ")}
           </Text>
           {personal.links.length > 0 && (
-            <Text style={styles.links}>
-              {personal.links.map((link) => link.label).join(" • ")}
-            </Text>
+            <View
+              style={{
+                marginTop: 5,
+                flexDirection: "row",
+                justifyContent: "center",
+                flexWrap: "wrap",
+              }}
+            >
+              {personal.links.map((link, index) => (
+                <View key={link.id} style={{ flexDirection: "row" }}>
+                  <Link src={link.url} style={styles.link}>
+                    {link.label}
+                  </Link>
+                  {index < personal.links.length - 1 && (
+                    <Text style={{ marginHorizontal: 5 }}>•</Text>
+                  )}
+                </View>
+              ))}
+            </View>
           )}
           {personal.summary && (
             <Text style={styles.summary}>{personal.summary}</Text>
