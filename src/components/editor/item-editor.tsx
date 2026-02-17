@@ -4,6 +4,7 @@ import { useEditorStore } from "@/store/editor.store";
 import type { SectionItem } from "@/types/resume";
 import { generateId } from "@/lib/id";
 import { Trash2, Plus } from "lucide-react";
+import { MonthYearPicker } from "@/components/editor/date-picker";
 
 interface ItemEditorProps {
   sectionId: string;
@@ -54,27 +55,20 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
                 className="input-ruled w-full"
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="label-mono block mb-1">START</label>
-                <input
-                  type="text"
-                  value={item.startDate}
-                  onChange={(e) => updateField("startDate", e.target.value)}
-                  placeholder="Start Date"
-                  className="input-ruled w-full"
-                />
-              </div>
-              <div>
-                <label className="label-mono block mb-1">END</label>
-                <input
-                  type="text"
-                  value={item.endDate}
-                  onChange={(e) => updateField("endDate", e.target.value)}
-                  placeholder="End Date"
-                  className="input-ruled w-full"
-                />
-              </div>
+            <div>
+              <label className="label-mono block mb-1">START</label>
+              <MonthYearPicker
+                value={item.startDate}
+                onChange={(v) => updateField("startDate", v)}
+              />
+            </div>
+            <div>
+              <label className="label-mono block mb-1">END</label>
+              <MonthYearPicker
+                value={item.endDate}
+                onChange={(v) => updateField("endDate", v)}
+                showPresent
+              />
             </div>
           </div>
           <BulletEditor
@@ -123,22 +117,17 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
             </div>
             <div>
               <label className="label-mono block mb-1">START</label>
-              <input
-                type="text"
+              <MonthYearPicker
                 value={item.startDate}
-                onChange={(e) => updateField("startDate", e.target.value)}
-                placeholder="Start Date"
-                className="input-ruled w-full"
+                onChange={(v) => updateField("startDate", v)}
               />
             </div>
             <div>
               <label className="label-mono block mb-1">END</label>
-              <input
-                type="text"
+              <MonthYearPicker
                 value={item.endDate}
-                onChange={(e) => updateField("endDate", e.target.value)}
-                placeholder="End Date"
-                className="input-ruled w-full"
+                onChange={(v) => updateField("endDate", v)}
+                showPresent
               />
             </div>
           </div>
@@ -147,9 +136,13 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
               <label className="label-mono block mb-1">GPA</label>
               <input
                 type="text"
+                inputMode="decimal"
                 value={item.gpa}
-                onChange={(e) => updateField("gpa", e.target.value)}
-                placeholder="GPA"
+                onChange={(e) => {
+                  const v = e.target.value.replace(/[^0-9.]/g, "").slice(0, 4);
+                  updateField("gpa", v);
+                }}
+                placeholder="3.8"
                 className="input-ruled w-full"
               />
             </div>
@@ -325,12 +318,9 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="label-mono block mb-1">DATE</label>
-              <input
-                type="text"
+              <MonthYearPicker
                 value={(item as any).date}
-                onChange={(e) => updateItem(sectionId, item.id, { date: e.target.value })}
-                placeholder="Date Obtained"
-                className="input-ruled w-full"
+                onChange={(v) => updateItem(sectionId, item.id, { date: v })}
               />
             </div>
             <div>

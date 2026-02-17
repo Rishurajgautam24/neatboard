@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Download, Save, Check, Layout, Loader2 } from "lucide-react";
+import { ArrowLeft, Download, Save, Check, Layout, Loader2, Search } from "lucide-react";
 import { useEditorStore } from "@/store/editor.store";
 
 const TEMPLATES = [
@@ -86,8 +86,8 @@ export function Toolbar({ onKeywordPanelToggle, showKeywordPanel }: ToolbarProps
                     setShowTemplateDropdown(false);
                   }}
                   className={`w-full text-left px-4 py-2.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${template.id === templateId
-                      ? "text-signal"
-                      : "text-paper/60 hover:text-paper"
+                    ? "text-signal"
+                    : "text-paper/60 hover:text-paper"
                     }`}
                 >
                   {template.name}
@@ -98,8 +98,20 @@ export function Toolbar({ onKeywordPanelToggle, showKeywordPanel }: ToolbarProps
         </div>
       </div>
 
-      {/* ── Right: Save Status + Export ── */}
+      {/* ── Right: Keywords + Save Status + Export ── */}
       <div className="flex items-center gap-4">
+        <button
+          onClick={onKeywordPanelToggle}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-[2px] text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer border ${showKeywordPanel
+              ? "bg-signal text-white border-signal"
+              : "border-paper/15 text-paper/70 hover:text-paper hover:border-paper/30"
+            }`}
+        >
+          <Search className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Keywords</span>
+        </button>
+
+        <span className="w-px h-5 bg-paper/15" />
         <div className="flex items-center gap-2 label-mono text-[11px]">
           {isSaving ? (
             <span className="flex items-center gap-1.5 text-paper/50">
