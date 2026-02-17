@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════
+   SWISS KNIFE DESIGN SYSTEM — EasyResume
+   ═══════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Core Palette: "Ink & Signal" ── */
+  --ink: #0A0A0A;
+  --paper: #FAFAF5;
+  --signal: #FF6B35;
+  --graphite: #3D3D3D;
+  --ash: #E8E5E0;
+
+  /* ── Functional Colors ── */
+  --success: #2D6A4F;
+  --warning: #E9C46A;
+  --danger: #D62828;
+  --info: #457B9D;
+
+  /* ── Surfaces ── */
+  --background: var(--paper);
+  --foreground: var(--ink);
+}
+
+@theme inline {
+  /* ── Colors (hardcoded for Tailwind v4 compile-time resolution) ── */
+  --color-ink: #0A0A0A;
+  --color-paper: #FAFAF5;
+  --color-signal: #FF6B35;
+  --color-graphite: #3D3D3D;
+  --color-ash: #E8E5E0;
+  --color-success: #2D6A4F;
+  --color-warning: #E9C46A;
+  --color-danger: #D62828;
+  --color-info: #457B9D;
+  --color-background: #FAFAF5;
+  --color-foreground: #0A0A0A;
+}
+
+/* ── Base Reset ── */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/* ── Typography Utility Classes ── */
+.font-display {
+  font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ── Label Style (Uppercase Mono Tracked) ── */
+.label-mono {
+  font-family: var(--font-mono), "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+/* ── The Orange Line (Focus Indicator) ── */
+.focus-line {
+  position: relative;
+}
+
+.focus-line::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--signal);
+  transition: width 200ms ease-out, left 200ms ease-out;
+}
+
+.focus-line:focus-within::after {
+  width: 100%;
+  left: 0;
+}
+
+/* ── Ruled Input (Bottom Border Only) ── */
+.input-ruled {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ash);
+  border-radius: 0;
+  padding: 12px 0;
+  font-family: var(--font-body), "IBM Plex Sans", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  width: 100%;
+  outline: none;
+  transition: border-color 200ms ease-out;
+}
+
+.input-ruled::placeholder {
+  color: var(--ash);
+}
+
+.input-ruled:focus {
+  border-bottom-color: var(--signal);
+  border-bottom-width: 2px;
+}
+
+/* ── Card Left Accent ── */
+.card-accent {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-accent::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  height: 0;
+  background: var(--signal);
+  transition: height 250ms ease-out;
+}
+
+.card-accent:hover::before {
+  height: 100%;
+}
+
+/* ── Underline Link Animation ── */
+.link-underline {
+  position: relative;
+  text-decoration: none;
+}
+
+.link-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: currentColor;
+  transition: width 200ms ease-out;
+}
+
+.link-underline:hover::after {
+  width: 100%;
+}
+
+/* ── Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Scrollbar (Subtle) ── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ash);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--graphite);
+}
+
+/* ── Selection ── */
+::selection {
+  background: var(--signal);
+  color: white;
+}

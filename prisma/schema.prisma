@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────────
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  resumes       Resume[]
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// BETTER AUTH TABLES
+// ─────────────────────────────────────────────
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  token        String   @unique
+  expiresAt    DateTime
+  ipAddress    String?
+  userAgent    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  accountId         String
+  providerId        String
+  accessToken       String?
+  refreshToken      String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope             String?
+  idToken           String?
+  password          String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("verifications")
+}
+
+// ─────────────────────────────────────────────
+// RESUME
+// ─────────────────────────────────────────────
+
+model Resume {
+  id        String          @id @default(cuid())
+  userId    String
+  title     String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  // Relations
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions  ResumeVersion[]
+
+  @@index([userId])
+  @@map("resumes")
+}
+
+// ─────────────────────────────────────────────
+// RESUME VERSION
+// ─────────────────────────────────────────────
+
+model ResumeVersion {
+  id             String   @id @default(cuid())
+  resumeId       String
+  label          String   @default("Master")
+  jobTitle       String?
+  companyName    String?
+  jobDescription String?  @db.Text
+  content        Json     @db.JsonB
+  templateId     String   @default("ats-single")
+  isMaster       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  resume         Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@map("resume_versions")
+}
+
+// ─────────────────────────────────────────────
+// TEMPLATE (Seed Data)
+// ─────────────────────────────────────────────
+
+model Template {
+  id           String  @id @default(cuid())
+  name         String
+  slug         String  @unique
+  description  String?
+  layoutConfig Json    @db.JsonB
+  isDefault    Boolean @default(false)
+  createdAt    DateTime @default(now())
+
+  @@map("templates")
+}

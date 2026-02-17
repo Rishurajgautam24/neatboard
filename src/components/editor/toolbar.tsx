@@ -1,0 +1,142 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Download, Save, Check, Layout, Loader2 } from "lucide-react";
+import { useEditorStore } from "@/store/editor.store";
+
+const TEMPLATES = [
+  { id: "ats-single", name: "ATS Single Column" },
+  { id: "modern-two-col", name: "Modern Two Column" },
+  { id: "compact-pro", name: "Compact Professional" },
+];
+
+interface ToolbarProps {
+  onKeywordPanelToggle: () => void;
+  showKeywordPanel: boolean;
+}
+
+export function Toolbar({ onKeywordPanelToggle, showKeywordPanel }: ToolbarProps) {
+  const { isSaving, hasUnsavedChanges, lastSavedAt, templateId, setTemplate, versionId } = useEditorStore();
+  const [showTemplateDropdown, setShowTemplateDropdown] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const currentTemplate = TEMPLATES.find((t) => t.id === templateId);
+
+  const handleExportPDF = async () => {
+    if (!versionId || isExporting) return;
+
+    setIsExporting(true);
+    try {
+      const response = await fetch(`/api/export/${versionId}`, {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to export PDF");
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Resume_${versionId}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (error) {
+      console.error("Export error:", error);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  return (
+    <div className="h-14 bg-ink border-b-[3px] border-signal flex items-center justify-between px-4 sticky top-0 z-20 shrink-0">
+      {/* ── Left: Navigation + Template ── */}
+      <div className="flex items-center gap-4">
+        <Link
+          href="/dashboard"
+          className="flex items-center gap-1.5 text-paper/60 hover:text-paper transition-colors font-mono text-xs uppercase tracking-widest"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span className="hidden sm:inline">Dashboard</span>
+        </Link>
+
+        <span className="w-px h-5 bg-paper/15" />
+
+        {/* Template Selector */}
+        <div className="relative">
+          <button
+            onClick={() => setShowTemplateDropdown(!showTemplateDropdown)}
+            className="flex items-center gap-2 px-3 py-1.5 border border-paper/15 rounded-[2px] text-xs text-paper/70 hover:text-paper hover:border-paper/30 transition-colors cursor-pointer font-mono uppercase tracking-wider"
+          >
+            <Layout className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{currentTemplate?.name || "Template"}</span>
+          </button>
+
+          {showTemplateDropdown && (
+            <div className="absolute top-full left-0 mt-1 w-52 bg-ink border border-paper/15 py-1 z-30">
+              {TEMPLATES.map((template) => (
+                <button
+                  key={template.id}
+                  onClick={() => {
+                    setTemplate(template.id);
+                    setShowTemplateDropdown(false);
+                  }}
+                  className={`w-full text-left px-4 py-2.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${template.id === templateId
+                      ? "text-signal"
+                      : "text-paper/60 hover:text-paper"
+                    }`}
+                >
+                  {template.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* ── Right: Save Status + Export ── */}
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 label-mono text-[11px]">
+          {isSaving ? (
+            <span className="flex items-center gap-1.5 text-paper/50">
+              <Save className="w-3.5 h-3.5 animate-pulse" />
+              SAVING
+            </span>
+          ) : hasUnsavedChanges ? (
+            <span className="flex items-center gap-1.5 text-warning">
+              <span className="w-1.5 h-1.5 bg-warning rounded-full" />
+              UNSAVED
+            </span>
+          ) : lastSavedAt ? (
+            <span className="flex items-center gap-1.5 text-success">
+              <Check className="w-3.5 h-3.5" />
+              SAVED
+            </span>
+          ) : null}
+        </div>
+
+        <button
+          className="flex items-center gap-2 bg-paper text-ink px-4 py-1.5 rounded-[2px] text-xs font-mono uppercase tracking-wider hover:bg-signal hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          onClick={handleExportPDF}
+          disabled={isExporting || !versionId}
+        >
+          {isExporting ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              EXPORTING
+            </>
+          ) : (
+            <>
+              <Download className="w-3.5 h-3.5" />
+              PDF
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
