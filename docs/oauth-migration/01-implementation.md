@@ -10,7 +10,7 @@ Migrate EasyResume from open email/password registration to a **controlled OAuth
 - **Own PostgreSQL DB** as the source of truth
 - **No Firebase** — Better Auth handles everything natively (no extra dependency!)
 - **No schema migration** — existing `Account` model is already designed for OAuth
-
+ 
 ---
 
 ## Why NOT Firebase?
