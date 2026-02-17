@@ -98,10 +98,7 @@ export default function CreatePasswordPage() {
     }
   };
 
-  const handleSkip = () => {
-    router.push("/dashboard");
-    router.refresh();
-  };
+
 
   if (sessionLoading) {
     return (
@@ -228,14 +225,7 @@ export default function CreatePasswordPage() {
         </Button>
       </form>
 
-      {/* ── Skip ── */}
-      <button
-        type="button"
-        onClick={handleSkip}
-        className="w-full mt-3 py-3 text-sm text-graphite hover:text-ink transition-colors font-mono uppercase tracking-wider"
-      >
-        Skip for now
-      </button>
+
     </div>
   );
 }
