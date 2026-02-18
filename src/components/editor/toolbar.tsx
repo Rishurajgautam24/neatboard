@@ -11,10 +11,17 @@ import {
   Loader2,
   Search,
   Menu,
-  X,
+  Type,
+  ChevronDown,
 } from "lucide-react";
 import { useEditorStore } from "@/store/editor.store";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
+import {
+  FONT_OPTIONS,
+  SIZE_PRESET_OPTIONS,
+  type FontOption,
+  type SizePreset,
+} from "@/lib/template-styles";
 
 const TEMPLATES = [
   { id: "ats-single", name: "ATS Single Column" },
@@ -38,12 +45,24 @@ export function Toolbar({
     templateId,
     setTemplate,
     versionId,
+    content,
+    updateStyle,
   } = useEditorStore();
   const [showTemplateDropdown, setShowTemplateDropdown] = useState(false);
+  const [showFontDropdown, setShowFontDropdown] = useState(false);
+  const [showSizeDropdown, setShowSizeDropdown] = useState(false);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
   const currentTemplate = TEMPLATES.find((t) => t.id === templateId);
+  const currentFont = content?.style?.font || "times";
+  const currentSizePreset = content?.style?.sizePreset || "standard";
+  const currentFontLabel =
+    FONT_OPTIONS.find((f) => f.value === currentFont)?.label ||
+    "Times New Roman";
+  const currentSizeLabel =
+    SIZE_PRESET_OPTIONS.find((s) => s.value === currentSizePreset)?.label ||
+    "Standard";
 
   const handleExportPDF = async () => {
     if (!versionId || isExporting) return;
@@ -75,11 +94,20 @@ export function Toolbar({
     }
   };
 
+  const handleFontChange = (font: FontOption) => {
+    updateStyle({ font });
+    setShowFontDropdown(false);
+  };
+
+  const handleSizeChange = (sizePreset: SizePreset) => {
+    updateStyle({ sizePreset });
+    setShowSizeDropdown(false);
+  };
+
   return (
     <>
       <div className="h-14 bg-ink border-b-[3px] border-signal flex items-center justify-between px-4 sticky top-0 z-20 shrink-0 safe-area-top">
-        {/* ── Left: Navigation + Template ── */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-4">
           <Link
             href="/dashboard"
             className="flex items-center gap-1.5 text-paper/60 hover:text-paper transition-colors font-mono text-xs uppercase tracking-widest touch-target"
@@ -90,40 +118,124 @@ export function Toolbar({
 
           <span className="w-px h-5 bg-paper/15 hidden sm:block" />
 
-          {/* Template Selector - Desktop */}
           <div className="relative hidden sm:block">
             <button
               onClick={() => setShowTemplateDropdown(!showTemplateDropdown)}
               className="flex items-center gap-2 px-3 py-1.5 border border-paper/15 rounded-[2px] text-xs text-paper/70 hover:text-paper hover:border-paper/30 transition-colors cursor-pointer font-mono uppercase tracking-wider touch-target"
             >
               <Layout className="w-3.5 h-3.5" />
-              <span>{currentTemplate?.name || "Template"}</span>
+              <span className="max-w-[100px] truncate">
+                {currentTemplate?.name || "Template"}
+              </span>
+              <ChevronDown className="w-3 h-3" />
             </button>
 
             {showTemplateDropdown && (
-              <div className="absolute top-full left-0 mt-1 w-52 bg-ink border border-paper/15 py-1 z-30">
-                {TEMPLATES.map((template) => (
-                  <button
-                    key={template.id}
-                    onClick={() => {
-                      setTemplate(template.id);
-                      setShowTemplateDropdown(false);
-                    }}
-                    className={`w-full text-left px-4 py-2.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
-                      template.id === templateId
-                        ? "text-signal"
-                        : "text-paper/60 hover:text-paper"
-                    }`}
-                  >
-                    {template.name}
-                  </button>
-                ))}
-              </div>
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setShowTemplateDropdown(false)}
+                />
+                <div className="absolute top-full left-0 mt-1 w-52 bg-ink border border-paper/15 py-1 z-30">
+                  {TEMPLATES.map((template) => (
+                    <button
+                      key={template.id}
+                      onClick={() => {
+                        setTemplate(template.id);
+                        setShowTemplateDropdown(false);
+                      }}
+                      className={`w-full text-left px-4 py-2.5 text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer ${
+                        template.id === templateId
+                          ? "text-signal"
+                          : "text-paper/60 hover:text-paper"
+                      }`}
+                    >
+                      {template.name}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          <span className="w-px h-5 bg-paper/15 hidden sm:block" />
+
+          <div className="relative hidden sm:block">
+            <button
+              onClick={() => setShowFontDropdown(!showFontDropdown)}
+              className="flex items-center gap-2 px-3 py-1.5 border border-paper/15 rounded-[2px] text-xs text-paper/70 hover:text-paper hover:border-paper/30 transition-colors cursor-pointer font-mono uppercase tracking-wider touch-target"
+            >
+              <Type className="w-3.5 h-3.5" />
+              <span className="max-w-[80px] truncate">{currentFontLabel}</span>
+              <ChevronDown className="w-3 h-3" />
+            </button>
+
+            {showFontDropdown && (
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setShowFontDropdown(false)}
+                />
+                <div className="absolute top-full left-0 mt-1 w-48 bg-ink border border-paper/15 py-1 z-30">
+                  {FONT_OPTIONS.map((font) => (
+                    <button
+                      key={font.value}
+                      onClick={() => handleFontChange(font.value)}
+                      className={`w-full text-left px-4 py-2 text-xs transition-colors cursor-pointer ${
+                        font.value === currentFont
+                          ? "text-signal font-medium"
+                          : "text-paper/60 hover:text-paper"
+                      }`}
+                      style={{ fontFamily: font.label }}
+                    >
+                      {font.label}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+
+          <div className="relative hidden sm:block">
+            <button
+              onClick={() => setShowSizeDropdown(!showSizeDropdown)}
+              className="flex items-center gap-2 px-3 py-1.5 border border-paper/15 rounded-[2px] text-xs text-paper/70 hover:text-paper hover:border-paper/30 transition-colors cursor-pointer font-mono uppercase tracking-wider touch-target"
+            >
+              <span>{currentSizeLabel}</span>
+              <ChevronDown className="w-3 h-3" />
+            </button>
+
+            {showSizeDropdown && (
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setShowSizeDropdown(false)}
+                />
+                <div className="absolute top-full left-0 mt-1 w-48 bg-ink border border-paper/15 py-1 z-30">
+                  {SIZE_PRESET_OPTIONS.map((size) => (
+                    <button
+                      key={size.value}
+                      onClick={() => handleSizeChange(size.value)}
+                      className={`w-full text-left px-4 py-2 transition-colors cursor-pointer ${
+                        size.value === currentSizePreset
+                          ? "text-signal"
+                          : "text-paper/60 hover:text-paper"
+                      }`}
+                    >
+                      <div className="text-xs font-mono uppercase">
+                        {size.label}
+                      </div>
+                      <div className="text-[10px] text-paper/40 mt-0.5">
+                        {size.description}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         </div>
 
-        {/* ── Right: Save Status + Export (Desktop) ── */}
         <div className="hidden sm:flex items-center gap-4">
           <button
             onClick={onKeywordPanelToggle}
@@ -176,9 +288,7 @@ export function Toolbar({
           </button>
         </div>
 
-        {/* ── Mobile: Menu Button ── */}
         <div className="flex sm:hidden items-center gap-3">
-          {/* Save Status (Mobile) */}
           <div className="flex items-center gap-1.5">
             {isSaving ? (
               <Save className="w-4 h-4 text-paper/50 animate-pulse" />
@@ -199,14 +309,12 @@ export function Toolbar({
         </div>
       </div>
 
-      {/* Mobile Bottom Sheet Menu */}
       <BottomSheet
         isOpen={showMobileMenu}
         onClose={() => setShowMobileMenu(false)}
         title="ACTIONS"
       >
         <div className="space-y-1">
-          {/* Template Selection */}
           <div className="px-4 py-2">
             <p className="label-mono text-xs text-graphite mb-2">TEMPLATE</p>
             <div className="grid grid-cols-1 gap-1">
@@ -229,9 +337,47 @@ export function Toolbar({
             </div>
           </div>
 
+          <div className="px-4 py-2">
+            <p className="label-mono text-xs text-graphite mb-2">FONT</p>
+            <div className="grid grid-cols-2 gap-1">
+              {FONT_OPTIONS.map((font) => (
+                <button
+                  key={font.value}
+                  onClick={() => handleFontChange(font.value)}
+                  className={`px-3 py-2 rounded-[2px] text-sm transition-colors cursor-pointer ${
+                    font.value === currentFont
+                      ? "bg-signal/10 text-signal border border-signal"
+                      : "bg-ash/20 text-ink hover:bg-ash/30"
+                  }`}
+                  style={{ fontFamily: font.label }}
+                >
+                  {font.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="px-4 py-2">
+            <p className="label-mono text-xs text-graphite mb-2">TEXT SIZE</p>
+            <div className="grid grid-cols-3 gap-1">
+              {SIZE_PRESET_OPTIONS.map((size) => (
+                <button
+                  key={size.value}
+                  onClick={() => handleSizeChange(size.value)}
+                  className={`px-3 py-2 rounded-[2px] text-sm transition-colors cursor-pointer ${
+                    size.value === currentSizePreset
+                      ? "bg-signal/10 text-signal border border-signal"
+                      : "bg-ash/20 text-ink hover:bg-ash/30"
+                  }`}
+                >
+                  {size.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="border-t border-ash my-2" />
 
-          {/* Actions */}
           <button
             onClick={() => {
               onKeywordPanelToggle();

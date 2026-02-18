@@ -17,120 +17,146 @@ import type {
   CertificationsItem,
   CustomItem,
 } from "@/types/resume";
+import {
+  PAGE,
+  FONTS,
+  COLORS,
+  getEffectiveSizes,
+  SPACING,
+  type FontOption,
+  type SizePreset,
+  DEFAULT_STYLE,
+} from "@/lib/template-styles";
 
-const styles = StyleSheet.create({
-  page: {
-    fontFamily: "Helvetica",
-    fontSize: 10,
-    paddingTop: "12mm",
-    paddingBottom: "12mm",
-    paddingLeft: "12mm",
-    paddingRight: "12mm",
-  },
-  container: {
-    flexDirection: "row",
-    minHeight: "100%",
-  },
-  sidebar: {
-    width: "33%",
-    backgroundColor: "#f5f5f5",
-    paddingTop: 12,
-    paddingBottom: 12,
-    paddingLeft: 10,
-    paddingRight: 10,
-  },
-  main: {
-    width: "67%",
-    paddingTop: 12,
-    paddingBottom: 12,
-    paddingLeft: 15,
-    paddingRight: 10,
-  },
-  sidebarHeader: {
-    textAlign: "center",
-    marginBottom: 10,
-  },
-  name: {
-    fontSize: 18,
-    fontWeight: "bold",
-    color: "#2563eb",
-    marginBottom: 4,
-  },
-  sidebarContact: {
-    fontSize: 9,
-    color: "#666666",
-    marginBottom: 2,
-  },
-  sectionTitle: {
-    fontSize: 11,
-    fontWeight: "bold",
-    color: "#2563eb",
-    marginBottom: 6,
-    marginTop: 10,
-  },
-  link: {
-    fontSize: 9,
-    color: "#2563eb",
-    marginBottom: 2,
-    textDecoration: "none",
-  },
-  skillsCategory: {
-    fontSize: 9,
-    fontWeight: "bold",
-    marginBottom: 1,
-  },
-  skillsList: {
-    fontSize: 9,
-    marginBottom: 8,
-    color: "#444444",
-  },
-  mainSectionTitle: {
-    fontSize: 11,
-    fontWeight: "bold",
-    color: "#2563eb",
-    marginBottom: 6,
-    marginTop: 8,
-  },
-  item: {
-    marginBottom: 8,
-  },
-  itemHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  role: {
-    fontWeight: "bold",
-    fontSize: 10,
-    flex: 1,
-  },
-  date: {
-    fontSize: 9,
-    color: "#666666",
-  },
-  company: {
-    fontSize: 9,
-    color: "#666666",
-    marginBottom: 3,
-  },
-  bullet: {
-    flexDirection: "row",
-    fontSize: 9,
-    marginBottom: 1,
-    paddingLeft: 10,
-  },
-  bulletDot: {
-    width: 8,
-    fontSize: 9,
-  },
-  aboutText: {
-    fontSize: 10,
-    lineHeight: 1.3,
-    color: "#333333",
-  },
-});
+interface TemplateProps {
+  content: ResumeContent;
+}
 
-function ExperienceItemComponent({ item }: { item: ExperienceItem }) {
+function createStyles(font: FontOption, sizePreset: SizePreset) {
+  const fontConfig = FONTS[font];
+  const sizes = getEffectiveSizes("modern-two-col", sizePreset);
+  const spacing = SPACING["modern-two-col"];
+
+  return StyleSheet.create({
+    page: {
+      fontFamily: fontConfig.pdf,
+      fontSize: sizes.body,
+      paddingTop: `${PAGE.paddingTop}mm`,
+      paddingBottom: `${PAGE.paddingBottom}mm`,
+      paddingLeft: `${PAGE.paddingLeft}mm`,
+      paddingRight: `${PAGE.paddingRight}mm`,
+    },
+    container: {
+      flexDirection: "row",
+      minHeight: "100%",
+    },
+    sidebar: {
+      width: "33%",
+      backgroundColor: COLORS.sidebarBg,
+      paddingTop: spacing.sidebarPadding,
+      paddingBottom: spacing.sidebarPadding,
+      paddingLeft: 10,
+      paddingRight: 10,
+    },
+    main: {
+      width: "67%",
+      paddingTop: spacing.mainPadding,
+      paddingBottom: spacing.mainPadding,
+      paddingLeft: 15,
+      paddingRight: 10,
+    },
+    sidebarHeader: {
+      textAlign: "center",
+      marginBottom: 10,
+    },
+    name: {
+      fontSize: sizes.name,
+      fontWeight: "bold",
+      color: COLORS.accent,
+      marginBottom: 4,
+    },
+    sidebarContact: {
+      fontSize: sizes.contact,
+      color: COLORS.textSecondary,
+      marginBottom: 2,
+    },
+    sectionTitle: {
+      fontSize: sizes.sectionTitle,
+      fontWeight: "bold",
+      color: COLORS.accent,
+      marginBottom: spacing.sectionMarginBottom,
+      marginTop: spacing.sectionMarginTop,
+    },
+    link: {
+      fontSize: sizes.small,
+      color: COLORS.accent,
+      marginBottom: 2,
+      textDecoration: "none",
+    },
+    skillsCategory: {
+      fontSize: sizes.small,
+      fontWeight: "bold",
+      marginBottom: 1,
+    },
+    skillsList: {
+      fontSize: sizes.small,
+      marginBottom: 8,
+      color: COLORS.textTertiary,
+    },
+    mainSectionTitle: {
+      fontSize: sizes.sectionTitle,
+      fontWeight: "bold",
+      color: COLORS.accent,
+      marginBottom: spacing.sectionMarginBottom,
+      marginTop: 8,
+    },
+    item: {
+      marginBottom: spacing.itemMarginBottom,
+    },
+    itemHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+    },
+    role: {
+      fontWeight: "bold",
+      fontSize: sizes.body,
+      flex: 1,
+    },
+    date: {
+      fontSize: sizes.small,
+      color: COLORS.textSecondary,
+    },
+    company: {
+      fontSize: sizes.small,
+      color: COLORS.textSecondary,
+      marginBottom: 3,
+    },
+    bullet: {
+      flexDirection: "row",
+      fontSize: sizes.bullet,
+      marginBottom: 1,
+      paddingLeft: spacing.bulletPaddingLeft,
+    },
+    bulletDot: {
+      width: 8,
+      fontSize: sizes.bullet,
+    },
+    aboutText: {
+      fontSize: sizes.body,
+      lineHeight: sizes.lineHeight,
+      color: COLORS.textTertiary,
+    },
+  });
+}
+
+function ExperienceItemComponent({
+  item,
+  styles,
+}: {
+  item: ExperienceItem;
+  styles: ReturnType<typeof createStyles>;
+}) {
   return (
     <View style={styles.item}>
       <View style={styles.itemHeader}>
@@ -150,7 +176,13 @@ function ExperienceItemComponent({ item }: { item: ExperienceItem }) {
   );
 }
 
-function EducationItemComponent({ item }: { item: EducationItem }) {
+function EducationItemComponent({
+  item,
+  styles,
+}: {
+  item: EducationItem;
+  styles: ReturnType<typeof createStyles>;
+}) {
   return (
     <View style={styles.item}>
       <View style={styles.itemHeader}>
@@ -165,7 +197,13 @@ function EducationItemComponent({ item }: { item: EducationItem }) {
   );
 }
 
-function SkillsItemComponent({ item }: { item: SkillsItem }) {
+function SkillsItemComponent({
+  item,
+  styles,
+}: {
+  item: SkillsItem;
+  styles: ReturnType<typeof createStyles>;
+}) {
   return (
     <View style={{ marginBottom: 8 }}>
       <Text style={styles.skillsCategory}>{item.category}</Text>
@@ -174,24 +212,32 @@ function SkillsItemComponent({ item }: { item: SkillsItem }) {
   );
 }
 
-function ProjectsItemComponent({ item }: { item: ProjectsItem }) {
+function ProjectsItemComponent({
+  item,
+  styles,
+}: {
+  item: ProjectsItem;
+  styles: ReturnType<typeof createStyles>;
+}) {
   return (
     <View style={styles.item}>
       <View style={styles.itemHeader}>
         <Text style={styles.role}>{item.name}</Text>
         {item.url && (
-          <Link src={item.url} style={{ fontSize: 8, color: "#2563eb" }}>
+          <Link src={item.url} style={{ fontSize: 8, color: COLORS.accent }}>
             View
           </Link>
         )}
       </View>
       {item.description && (
-        <Text style={{ fontSize: 9, color: "#666666", marginBottom: 2 }}>
+        <Text
+          style={{ fontSize: 9, color: COLORS.textSecondary, marginBottom: 2 }}
+        >
           {item.description}
         </Text>
       )}
       {item.techStack.length > 0 && (
-        <Text style={{ fontSize: 8, color: "#666666" }}>
+        <Text style={{ fontSize: 8, color: COLORS.textSecondary }}>
           Tech: {item.techStack.join(", ")}
         </Text>
       )}
@@ -199,7 +245,13 @@ function ProjectsItemComponent({ item }: { item: ProjectsItem }) {
   );
 }
 
-function CertificationsItemComponent({ item }: { item: CertificationsItem }) {
+function CertificationsItemComponent({
+  item,
+  styles,
+}: {
+  item: CertificationsItem;
+  styles: ReturnType<typeof createStyles>;
+}) {
   return (
     <View style={styles.item}>
       <View style={styles.itemHeader}>
@@ -208,7 +260,7 @@ function CertificationsItemComponent({ item }: { item: CertificationsItem }) {
       </View>
       <Text style={styles.company}>{item.issuer}</Text>
       {item.url && (
-        <Link src={item.url} style={{ fontSize: 8, color: "#2563eb" }}>
+        <Link src={item.url} style={{ fontSize: 8, color: COLORS.accent }}>
           View Certificate
         </Link>
       )}
@@ -216,36 +268,65 @@ function CertificationsItemComponent({ item }: { item: CertificationsItem }) {
   );
 }
 
-function CustomItemComponent({ item }: { item: CustomItem }) {
+function CustomItemComponent({
+  item,
+  styles,
+}: {
+  item: CustomItem;
+  styles: ReturnType<typeof createStyles>;
+}) {
   return (
     <View style={styles.item}>
       <Text style={styles.role}>{item.title}</Text>
-      <Text style={{ fontSize: 9, color: "#666666", marginTop: 2 }}>
+      <Text style={{ fontSize: 9, color: COLORS.textSecondary, marginTop: 2 }}>
         {item.content}
       </Text>
     </View>
   );
 }
 
-function MainSectionItemComponent({ item }: { item: SectionItem }) {
+function MainSectionItemComponent({
+  item,
+  styles,
+}: {
+  item: SectionItem;
+  styles: ReturnType<typeof createStyles>;
+}) {
   switch (item.type) {
     case "experience":
-      return <ExperienceItemComponent item={item as ExperienceItem} />;
+      return (
+        <ExperienceItemComponent
+          item={item as ExperienceItem}
+          styles={styles}
+        />
+      );
     case "education":
-      return <EducationItemComponent item={item as EducationItem} />;
+      return (
+        <EducationItemComponent item={item as EducationItem} styles={styles} />
+      );
     case "projects":
-      return <ProjectsItemComponent item={item as ProjectsItem} />;
+      return (
+        <ProjectsItemComponent item={item as ProjectsItem} styles={styles} />
+      );
     case "certifications":
-      return <CertificationsItemComponent item={item as CertificationsItem} />;
+      return (
+        <CertificationsItemComponent
+          item={item as CertificationsItem}
+          styles={styles}
+        />
+      );
     case "custom":
-      return <CustomItemComponent item={item as CustomItem} />;
+      return <CustomItemComponent item={item as CustomItem} styles={styles} />;
     default:
       return null;
   }
 }
 
-export function ModernTwoColTemplate({ content }: { content: ResumeContent }) {
-  const { personal, sections } = content;
+export function ModernTwoColTemplate({ content }: TemplateProps) {
+  const { personal, sections, style } = content;
+  const font = style?.font || DEFAULT_STYLE.font;
+  const sizePreset = style?.sizePreset || DEFAULT_STYLE.sizePreset;
+  const styles = createStyles(font, sizePreset);
 
   const sidebarSections = sections.filter(
     (s) => s.visible && s.type === "skills",
@@ -256,7 +337,6 @@ export function ModernTwoColTemplate({ content }: { content: ResumeContent }) {
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.container}>
-          {/* Sidebar */}
           <View style={styles.sidebar}>
             <View style={styles.sidebarHeader}>
               <Text style={styles.name}>{personal.name || "Your Name"}</Text>
@@ -283,13 +363,13 @@ export function ModernTwoColTemplate({ content }: { content: ResumeContent }) {
                   <SkillsItemComponent
                     key={item.id}
                     item={item as SkillsItem}
+                    styles={styles}
                   />
                 ))}
               </View>
             ))}
           </View>
 
-          {/* Main Content */}
           <View style={styles.main}>
             {personal.summary && (
               <View style={{ marginBottom: 10 }}>
@@ -302,7 +382,11 @@ export function ModernTwoColTemplate({ content }: { content: ResumeContent }) {
               <View key={section.id}>
                 <Text style={styles.mainSectionTitle}>{section.title}</Text>
                 {section.items.map((item) => (
-                  <MainSectionItemComponent key={item.id} item={item} />
+                  <MainSectionItemComponent
+                    key={item.id}
+                    item={item}
+                    styles={styles}
+                  />
                 ))}
               </View>
             ))}

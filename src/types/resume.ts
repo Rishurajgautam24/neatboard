@@ -1,3 +1,5 @@
+import type { FontOption, SizePreset } from "@/lib/template-styles";
+
 export interface ResumeContent {
   personal: {
     name: string;
@@ -13,18 +15,26 @@ export interface ResumeContent {
   };
   sections: Array<{
     id: string;
-    type: "experience" | "education" | "skills" | "projects" | "certifications" | "custom";
+    type:
+      | "experience"
+      | "education"
+      | "skills"
+      | "projects"
+      | "certifications"
+      | "custom";
     title: string;
     visible: boolean;
     items: SectionItem[];
   }>;
   style: {
-    fontFamily: string;
-    fontSize: number;
-    primaryColor: string;
-    lineSpacing: number;
-    sectionSpacing: number;
-    margins: { top: number; bottom: number; left: number; right: number; };
+    font: FontOption;
+    sizePreset: SizePreset;
+    fontFamily?: string;
+    fontSize?: number;
+    primaryColor?: string;
+    lineSpacing?: number;
+    sectionSpacing?: number;
+    margins?: { top: number; bottom: number; left: number; right: number };
   };
 }
 
