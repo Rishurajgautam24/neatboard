@@ -56,7 +56,7 @@ export function BottomSheet({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-ink/50 z-50 lg:hidden"
+            className="fixed inset-0 bg-ink/50 z-[60] lg:hidden"
             onClick={onClose}
           />
 
@@ -69,9 +69,10 @@ export function BottomSheet({
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={0.2}
             onDragEnd={handleDragEnd}
-            className="fixed bottom-0 left-0 right-0 z-50 bg-paper border-t border-ash rounded-t-lg lg:hidden safe-area-bottom"
+            className="fixed left-0 right-0 z-[70] bg-paper border-t border-ash rounded-t-lg lg:hidden"
+            style={{ bottom: "56px" }}
           >
-            <div className="bottom-sheet-handle" />
+            <div className="bottom-sheet-handle safe-area-top" />
 
             <div className="flex items-center justify-between px-6 pb-4">
               {title && (
@@ -86,7 +87,7 @@ export function BottomSheet({
               </button>
             </div>
 
-            <div className="px-6 pb-6 max-h-[60vh] overflow-y-auto">
+            <div className="px-6 pb-6 max-h-[50vh] overflow-y-auto safe-area-bottom">
               {children}
             </div>
           </motion.div>
