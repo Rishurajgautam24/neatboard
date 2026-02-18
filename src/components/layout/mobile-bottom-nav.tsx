@@ -12,7 +12,7 @@ const navItems = [
     icon: Plus,
     isCreate: true,
   },
-  { href: "#profile", label: "Profile", icon: User },
+  { href: "/profile", label: "Profile", icon: User },
 ];
 
 export function MobileBottomNav() {

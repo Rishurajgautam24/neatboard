@@ -42,7 +42,7 @@ export function EditorClient({ version }: EditorClientProps) {
       />
 
       {/* ── Main Content Area ── */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden pb-14 lg:pb-0">
         {/* Section Nav Sidebar (desktop only) */}
         <div className="hidden lg:flex">
           <SectionNav
@@ -91,8 +91,8 @@ export function EditorClient({ version }: EditorClientProps) {
         )}
       </div>
 
-      {/* ── Mobile Tab Bar (Fixed at Bottom) ── */}
-      <div className="lg:hidden flex bg-ink border-t border-paper/10 safe-area-bottom shrink-0">
+      {/* ── Mobile Tab Bar (FIXED at Bottom) ── */}
+      <div className="fixed bottom-0 left-0 right-0 lg:hidden flex bg-ink border-t border-paper/10 safe-area-bottom z-50">
         <button
           onClick={() => setMobileTab("edit")}
           className={`flex-1 py-3 flex items-center justify-center gap-2 transition-colors cursor-pointer touch-target ${

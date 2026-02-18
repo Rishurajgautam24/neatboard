@@ -60,7 +60,7 @@ export function EditorPanel() {
   };
 
   return (
-    <div className="p-4 sm:p-6 pb-24 lg:pb-6">
+    <div className="p-4 sm:p-6 pb-20 lg:pb-6">
       <PersonalInfoEditor />
 
       {content.sections.map((section) => (

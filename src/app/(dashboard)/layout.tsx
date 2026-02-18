@@ -1,6 +1,6 @@
 import { requireAuth } from "@/actions/auth.actions";
 import Link from "next/link";
-import { LogOut } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import { LogoutButton } from "@/components/dashboard/logout-button";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 
@@ -13,7 +13,7 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-paper">
-      {/* ── Ink Nav Bar (Desktop) ── */}
+      {/* ── Ink Nav Bar ── */}
       <header className="bg-ink safe-area-top">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex justify-between items-center h-14">
@@ -25,9 +25,15 @@ export default async function DashboardLayout({
             </Link>
 
             <div className="flex items-center gap-3 sm:gap-5">
-              <span className="text-white/50 text-xs font-mono uppercase tracking-widest hidden sm:inline">
-                {user.email}
-              </span>
+              <Link
+                href="/profile"
+                className="flex items-center gap-2 text-white/50 hover:text-white transition-colors group"
+              >
+                <User size={16} strokeWidth={1.5} className="hidden sm:block" />
+                <span className="text-xs font-mono uppercase tracking-widest hidden sm:inline group-hover:text-signal transition-colors">
+                  {user.email}
+                </span>
+              </Link>
               <LogoutButton />
             </div>
           </nav>
