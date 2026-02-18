@@ -2,6 +2,7 @@ import { requireAuth } from "@/actions/auth.actions";
 import Link from "next/link";
 import { LogOut } from "lucide-react";
 import { LogoutButton } from "@/components/dashboard/logout-button";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 
 export default async function DashboardLayout({
   children,
@@ -12,9 +13,9 @@ export default async function DashboardLayout({
 
   return (
     <div className="min-h-screen bg-paper">
-      {/* ── Ink Nav Bar ── */}
-      <header className="bg-ink">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+      {/* ── Ink Nav Bar (Desktop) ── */}
+      <header className="bg-ink safe-area-top">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav className="flex justify-between items-center h-14">
             <Link
               href="/dashboard"
@@ -23,7 +24,7 @@ export default async function DashboardLayout({
               EASYRESUME
             </Link>
 
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-3 sm:gap-5">
               <span className="text-white/50 text-xs font-mono uppercase tracking-widest hidden sm:inline">
                 {user.email}
               </span>
@@ -34,7 +35,12 @@ export default async function DashboardLayout({
       </header>
 
       {/* ── Main Content ── */}
-      <main className="max-w-5xl mx-auto px-6 lg:px-8 py-10">{children}</main>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-24 lg:pb-10">
+        {children}
+      </main>
+
+      {/* ── Mobile Bottom Nav ── */}
+      <MobileBottomNav />
     </div>
   );
 }

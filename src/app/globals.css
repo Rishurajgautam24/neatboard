@@ -6,17 +6,17 @@
 
 :root {
   /* ── Core Palette: "Ink & Signal" ── */
-  --ink: #0A0A0A;
-  --paper: #FAFAF5;
-  --signal: #FF6B35;
-  --graphite: #3D3D3D;
-  --ash: #E8E5E0;
+  --ink: #0a0a0a;
+  --paper: #fafaf5;
+  --signal: #ff6b35;
+  --graphite: #3d3d3d;
+  --ash: #e8e5e0;
 
   /* ── Functional Colors ── */
-  --success: #2D6A4F;
-  --warning: #E9C46A;
-  --danger: #D62828;
-  --info: #457B9D;
+  --success: #2d6a4f;
+  --warning: #e9c46a;
+  --danger: #d62828;
+  --info: #457b9d;
 
   /* ── Surfaces ── */
   --background: var(--paper);
@@ -25,17 +25,17 @@
 
 @theme inline {
   /* ── Colors (hardcoded for Tailwind v4 compile-time resolution) ── */
-  --color-ink: #0A0A0A;
-  --color-paper: #FAFAF5;
-  --color-signal: #FF6B35;
-  --color-graphite: #3D3D3D;
-  --color-ash: #E8E5E0;
-  --color-success: #2D6A4F;
-  --color-warning: #E9C46A;
-  --color-danger: #D62828;
-  --color-info: #457B9D;
-  --color-background: #FAFAF5;
-  --color-foreground: #0A0A0A;
+  --color-ink: #0a0a0a;
+  --color-paper: #fafaf5;
+  --color-signal: #ff6b35;
+  --color-graphite: #3d3d3d;
+  --color-ash: #e8e5e0;
+  --color-success: #2d6a4f;
+  --color-warning: #e9c46a;
+  --color-danger: #d62828;
+  --color-info: #457b9d;
+  --color-background: #fafaf5;
+  --color-foreground: #0a0a0a;
 }
 
 /* ── Base Reset ── */
@@ -70,14 +70,16 @@ body {
 }
 
 .focus-line::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 50%;
   width: 0;
   height: 2px;
   background: var(--signal);
-  transition: width 200ms ease-out, left 200ms ease-out;
+  transition:
+    width 200ms ease-out,
+    left 200ms ease-out;
 }
 
 .focus-line:focus-within::after {
@@ -116,7 +118,7 @@ body {
 }
 
 .card-accent::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   bottom: 0;
@@ -137,7 +139,7 @@ body {
 }
 
 .link-underline::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -2px;
   left: 0;
@@ -153,7 +155,6 @@ body {
 
 /* ── Reduced Motion ── */
 @media (prefers-reduced-motion: reduce) {
-
   *,
   *::before,
   *::after {
@@ -186,4 +187,62 @@ body {
 ::selection {
   background: var(--signal);
   color: white;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MOBILE RESPONSIVE ENHANCEMENTS
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Safe Areas for Notches & Home Indicators ── */
+@supports (padding: max(0px)) {
+  .safe-area-top {
+    padding-top: max(env(safe-area-inset-top), 0px);
+  }
+  .safe-area-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 0px);
+  }
+  .safe-area-left {
+    padding-left: max(env(safe-area-inset-left), 0px);
+  }
+  .safe-area-right {
+    padding-right: max(env(safe-area-inset-right), 0px);
+  }
+}
+
+/* ── Touch Target Minimum (44x44) ── */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ── Touch Feedback Animation ── */
+@media (hover: none) and (pointer: coarse) {
+  .touch-feedback:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+}
+
+/* ── Hide on Touch Devices (avoid sticky hover) ── */
+@media (hover: none) {
+  .hover-only {
+    display: none;
+  }
+}
+
+/* ── Mobile Bottom Sheet Handle ── */
+.bottom-sheet-handle {
+  width: 48px;
+  height: 4px;
+  background: var(--ash);
+  border-radius: 2px;
+  margin: 12px auto;
+}
+
+/* ── Swipe Action Background ── */
+.swipe-action-delete {
+  background: var(--danger);
+}
+.swipe-action-edit {
+  background: var(--info);
 }
