@@ -5,6 +5,21 @@ import { useEditorStore } from "@/store/editor.store";
 import { PersonalInfoEditor } from "./personal-editor";
 import { SectionEditor } from "./section-editor";
 import { Plus } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 
 const SECTION_TYPES = [
   { type: "experience", label: "Experience", defaultTitle: "Experience" },
@@ -20,8 +35,19 @@ const SECTION_TYPES = [
 ];
 
 export function EditorPanel() {
-  const { content, addSection, isLoading } = useEditorStore();
+  const { content, addSection, reorderSections, isLoading } = useEditorStore();
   const [showAddSection, setShowAddSection] = useState(false);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
   if (isLoading) {
     return (
@@ -59,13 +85,55 @@ export function EditorPanel() {
     setShowAddSection(false);
   };
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = content.sections.findIndex((s) => s.id === active.id);
+      const newIndex = content.sections.findIndex((s) => s.id === over.id);
+      reorderSections(oldIndex, newIndex);
+    }
+  };
+
+  const handleMoveUp = (index: number) => {
+    if (index > 0) {
+      reorderSections(index, index - 1);
+    }
+  };
+
+  const handleMoveDown = (index: number) => {
+    if (index < content.sections.length - 1) {
+      reorderSections(index, index + 1);
+    }
+  };
+
+  const sectionIds = content.sections.map((s) => s.id);
+
   return (
     <div className="p-4 sm:p-6 pb-20 lg:pb-6">
       <PersonalInfoEditor />
 
-      {content.sections.map((section) => (
-        <SectionEditor key={section.id} sectionId={section.id} />
-      ))}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext
+          items={sectionIds}
+          strategy={verticalListSortingStrategy}
+        >
+          {content.sections.map((section, index) => (
+            <SectionEditor
+              key={section.id}
+              sectionId={section.id}
+              sectionIndex={index}
+              totalSections={content.sections.length}
+              onMoveUp={() => handleMoveUp(index)}
+              onMoveDown={() => handleMoveDown(index)}
+            />
+          ))}
+        </SortableContext>
+      </DndContext>
 
       {/* ── Add Section ── */}
       <div className="relative mt-6">

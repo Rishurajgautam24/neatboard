@@ -27,6 +27,7 @@ import {
   type SizePreset,
   DEFAULT_STYLE,
 } from "@/lib/template-styles";
+import { MarkdownText } from "@/components/pdf/renderer/markdown-text";
 
 interface TemplateProps {
   content: ResumeContent;
@@ -165,11 +166,14 @@ function ExperienceItemComponent({
           {item.startDate} – {item.endDate || "Present"}
         </Text>
       </View>
-      <Text style={styles.company}>{item.company}</Text>
+      <Text style={styles.company}>
+        {item.company}
+        {item.location ? `, ${item.location}` : ""}
+      </Text>
       {item.bullets.map((bullet, i) => (
         <View key={i} style={styles.bullet}>
           <Text style={styles.bulletDot}>–</Text>
-          <Text style={{ flex: 1 }}>{bullet}</Text>
+          <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
         </View>
       ))}
     </View>
@@ -191,8 +195,17 @@ function EducationItemComponent({
           {item.startDate} – {item.endDate || "Present"}
         </Text>
       </View>
-      <Text style={styles.company}>{item.institution}</Text>
+      <Text style={styles.company}>
+        {item.institution}
+        {item.location ? `, ${item.location}` : ""}
+      </Text>
       {item.gpa && <Text style={styles.company}>GPA: {item.gpa}</Text>}
+      {item.bullets.map((bullet, i) => (
+        <View key={i} style={styles.bullet}>
+          <Text style={styles.bulletDot}>–</Text>
+          <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
+        </View>
+      ))}
     </View>
   );
 }
@@ -230,17 +243,23 @@ function ProjectsItemComponent({
         )}
       </View>
       {item.description && (
-        <Text
+        <MarkdownText
           style={{ fontSize: 9, color: COLORS.textSecondary, marginBottom: 2 }}
         >
           {item.description}
-        </Text>
+        </MarkdownText>
       )}
       {item.techStack.length > 0 && (
         <Text style={{ fontSize: 8, color: COLORS.textSecondary }}>
           Tech: {item.techStack.join(", ")}
         </Text>
       )}
+      {item.bullets.map((bullet, i) => (
+        <View key={i} style={styles.bullet}>
+          <Text style={styles.bulletDot}>–</Text>
+          <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
+        </View>
+      ))}
     </View>
   );
 }
@@ -278,9 +297,11 @@ function CustomItemComponent({
   return (
     <View style={styles.item}>
       <Text style={styles.role}>{item.title}</Text>
-      <Text style={{ fontSize: 9, color: COLORS.textSecondary, marginTop: 2 }}>
+      <MarkdownText
+        style={{ fontSize: 9, color: COLORS.textSecondary, marginTop: 2 }}
+      >
         {item.content}
-      </Text>
+      </MarkdownText>
     </View>
   );
 }
@@ -374,7 +395,9 @@ export function ModernTwoColTemplate({ content }: TemplateProps) {
             {personal.summary && (
               <View style={{ marginBottom: 10 }}>
                 <Text style={styles.mainSectionTitle}>About</Text>
-                <Text style={styles.aboutText}>{personal.summary}</Text>
+                <MarkdownText style={styles.aboutText}>
+                  {personal.summary}
+                </MarkdownText>
               </View>
             )}
 

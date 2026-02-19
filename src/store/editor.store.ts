@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import type { ResumeContent, SectionItem } from "@/types/resume";
+import type { KeywordAnalysisResult } from "@/modules/keyword/keyword.service";
 import { generateId } from "@/lib/id";
 
 interface EditorState {
@@ -13,28 +14,51 @@ interface EditorState {
   hasUnsavedChanges: boolean;
   lastSavedAt: Date | null;
 
+  // Keyword highlight state
+  keywordResults: KeywordAnalysisResult | null;
+  showHighlights: boolean;
+
   // Actions
-  setVersion: (versionId: string, content: ResumeContent, templateId: string) => void;
+  setVersion: (
+    versionId: string,
+    content: ResumeContent,
+    templateId: string,
+  ) => void;
   setLoading: (loading: boolean) => void;
   setSaving: (saving: boolean) => void;
   markSaved: () => void;
   markUnsaved: () => void;
 
+  // Keyword actions
+  setKeywordResults: (results: KeywordAnalysisResult | null) => void;
+  toggleHighlights: (show: boolean) => void;
+
   // Content mutations
   updatePersonal: (field: string, value: string) => void;
   addPersonalLink: (label: string, url: string) => void;
   removePersonalLink: (linkId: string) => void;
-  updatePersonalLink: (linkId: string, field: "label" | "url", value: string) => void;
+  updatePersonalLink: (
+    linkId: string,
+    field: "label" | "url",
+    value: string,
+  ) => void;
 
   // Section mutations
   addSection: (type: string, title: string) => void;
-  updateSection: (sectionId: string, updates: { title?: string; visible?: boolean }) => void;
+  updateSection: (
+    sectionId: string,
+    updates: { title?: string; visible?: boolean },
+  ) => void;
   removeSection: (sectionId: string) => void;
   reorderSections: (oldIndex: number, newIndex: number) => void;
 
   // Section item mutations
   addItem: (sectionId: string, item: Omit<SectionItem, "id">) => void;
-  updateItem: (sectionId: string, itemId: string, updates: Partial<SectionItem>) => void;
+  updateItem: (
+    sectionId: string,
+    itemId: string,
+    updates: Partial<SectionItem>,
+  ) => void;
   removeItem: (sectionId: string, itemId: string) => void;
   reorderItems: (sectionId: string, oldIndex: number, newIndex: number) => void;
 
@@ -56,19 +80,36 @@ export const useEditorStore = create<EditorState>()(
       isSaving: false,
       hasUnsavedChanges: false,
       lastSavedAt: null,
+      keywordResults: null,
+      showHighlights: true,
 
       // Actions
       setVersion: (versionId, content, templateId) =>
-        set({ versionId, content, templateId, isLoading: false, hasUnsavedChanges: false }),
+        set({
+          versionId,
+          content,
+          templateId,
+          isLoading: false,
+          hasUnsavedChanges: false,
+        }),
 
       setLoading: (loading) => set({ isLoading: loading }),
 
       setSaving: (saving) => set({ isSaving: saving }),
 
       markSaved: () =>
-        set({ isSaving: false, hasUnsavedChanges: false, lastSavedAt: new Date() }),
+        set({
+          isSaving: false,
+          hasUnsavedChanges: false,
+          lastSavedAt: new Date(),
+        }),
 
       markUnsaved: () => set({ hasUnsavedChanges: true }),
+
+      // Keyword actions
+      setKeywordResults: (results) =>
+        set({ keywordResults: results, showHighlights: results !== null }),
+      toggleHighlights: (show) => set({ showHighlights: show }),
 
       // Personal info mutations
       updatePersonal: (field, value) =>
@@ -89,7 +130,10 @@ export const useEditorStore = create<EditorState>()(
                 ...state.content,
                 personal: {
                   ...state.content.personal,
-                  links: [...state.content.personal.links, { id: generateId(), label, url }],
+                  links: [
+                    ...state.content.personal.links,
+                    { id: generateId(), label, url },
+                  ],
                 },
               }
             : null,
@@ -103,7 +147,9 @@ export const useEditorStore = create<EditorState>()(
                 ...state.content,
                 personal: {
                   ...state.content.personal,
-                  links: state.content.personal.links.filter((l) => l.id !== linkId),
+                  links: state.content.personal.links.filter(
+                    (l) => l.id !== linkId,
+                  ),
                 },
               }
             : null,
@@ -118,7 +164,7 @@ export const useEditorStore = create<EditorState>()(
                 personal: {
                   ...state.content.personal,
                   links: state.content.personal.links.map((l) =>
-                    l.id === linkId ? { ...l, [field]: value } : l
+                    l.id === linkId ? { ...l, [field]: value } : l,
                   ),
                 },
               }
@@ -153,7 +199,7 @@ export const useEditorStore = create<EditorState>()(
             ? {
                 ...state.content,
                 sections: state.content.sections.map((s) =>
-                  s.id === sectionId ? { ...s, ...updates } : s
+                  s.id === sectionId ? { ...s, ...updates } : s,
                 ),
               }
             : null,
@@ -165,7 +211,9 @@ export const useEditorStore = create<EditorState>()(
           content: state.content
             ? {
                 ...state.content,
-                sections: state.content.sections.filter((s) => s.id !== sectionId),
+                sections: state.content.sections.filter(
+                  (s) => s.id !== sectionId,
+                ),
               }
             : null,
           hasUnsavedChanges: true,
@@ -191,8 +239,14 @@ export const useEditorStore = create<EditorState>()(
                 ...state.content,
                 sections: state.content.sections.map((s) =>
                   s.id === sectionId
-                    ? { ...s, items: [...s.items, { ...item, id: generateId() } as SectionItem] }
-                    : s
+                    ? {
+                        ...s,
+                        items: [
+                          ...s.items,
+                          { ...item, id: generateId() } as SectionItem,
+                        ],
+                      }
+                    : s,
                 ),
               }
             : null,
@@ -209,10 +263,12 @@ export const useEditorStore = create<EditorState>()(
                     ? {
                         ...s,
                         items: s.items.map((i) =>
-                          i.id === itemId ? ({ ...i, ...updates } as SectionItem) : i
+                          i.id === itemId
+                            ? ({ ...i, ...updates } as SectionItem)
+                            : i,
                         ),
                       }
-                    : s
+                    : s,
                 ),
               } as ResumeContent)
             : null,
@@ -227,7 +283,7 @@ export const useEditorStore = create<EditorState>()(
                 sections: state.content.sections.map((s) =>
                   s.id === sectionId
                     ? { ...s, items: s.items.filter((i) => i.id !== itemId) }
-                    : s
+                    : s,
                 ),
               }
             : null,
@@ -265,9 +321,8 @@ export const useEditorStore = create<EditorState>()(
         })),
 
       // Template
-      setTemplate: (templateId) =>
-        set({ templateId, hasUnsavedChanges: true }),
+      setTemplate: (templateId) => set({ templateId, hasUnsavedChanges: true }),
     }),
-    { name: "EditorStore" }
-  )
+    { name: "EditorStore" },
+  ),
 );

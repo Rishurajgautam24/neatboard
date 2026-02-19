@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { useEditorStore } from "@/store/editor.store";
-import { Search, Loader2, AlertCircle } from "lucide-react";
-import type { KeywordAnalysisResult, KeywordMatch } from "@/modules/keyword/keyword.service";
+import { Search, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
+import type { KeywordMatch } from "@/modules/keyword/keyword.service";
 
 export function KeywordPanel() {
-  const { content } = useEditorStore();
+  const {
+    content,
+    keywordResults,
+    showHighlights,
+    setKeywordResults,
+    toggleHighlights,
+  } = useEditorStore();
   const [jobDescription, setJobDescription] = useState("");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [result, setResult] = useState<KeywordAnalysisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const handleAnalyze = async () => {
@@ -30,7 +35,7 @@ export function KeywordPanel() {
       const data = await response.json();
 
       if (data.success) {
-        setResult(data.data);
+        setKeywordResults(data.data);
       } else {
         setError(data.error || "Analysis failed");
       }
@@ -54,7 +59,9 @@ export function KeywordPanel() {
       case "medium":
         return <span className="label-mono text-[10px] text-warning">MED</span>;
       case "low":
-        return <span className="label-mono text-[10px] text-graphite">LOW</span>;
+        return (
+          <span className="label-mono text-[10px] text-graphite">LOW</span>
+        );
     }
   };
 
@@ -103,39 +110,75 @@ export function KeywordPanel() {
 
         {/* Error */}
         {error && (
-          <div className="border-l-[3px] border-danger bg-danger/5 text-danger text-sm px-4 py-3 flex items-center gap-2" role="alert">
+          <div
+            className="border-l-[3px] border-danger bg-danger/5 text-danger text-sm px-4 py-3 flex items-center gap-2"
+            role="alert"
+          >
             <AlertCircle className="w-4 h-4 shrink-0" />
             {error}
           </div>
         )}
 
         {/* Results */}
-        {result && (
+        {keywordResults && (
           <>
             {/* Match Score */}
             <div className="border border-ash p-4 text-center">
-              <div className="label-mono text-xs text-graphite mb-1">MATCH SCORE</div>
-              <div className={`font-display text-3xl font-bold ${getScoreColor(result.matchScore)}`}>
-                {result.matchScore}%
+              <div className="label-mono text-xs text-graphite mb-1">
+                MATCH SCORE
+              </div>
+              <div
+                className={`font-display text-3xl font-bold ${getScoreColor(keywordResults.matchScore)}`}
+              >
+                {keywordResults.matchScore}%
               </div>
               <div className="label-mono text-[10px] text-graphite mt-1">
-                {result.matchedKeywords.length} OF {result.matchedKeywords.length + result.missingKeywords.length} KEYWORDS
+                {keywordResults.matchedKeywords.length} OF{" "}
+                {keywordResults.matchedKeywords.length +
+                  keywordResults.missingKeywords.length}{" "}
+                KEYWORDS
               </div>
             </div>
 
+            {/* Highlight Toggle */}
+            <div className="flex items-center justify-between border border-ash px-3 py-2.5">
+              <span className="text-sm text-ink flex items-center gap-2">
+                {showHighlights ? (
+                  <Eye className="w-4 h-4 text-signal" />
+                ) : (
+                  <EyeOff className="w-4 h-4 text-graphite" />
+                )}
+                Show Highlights
+              </span>
+              <button
+                onClick={() => toggleHighlights(!showHighlights)}
+                className={`relative w-10 h-5 rounded-full transition-colors ${
+                  showHighlights ? "bg-signal" : "bg-ash"
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 w-4 h-4 rounded-full bg-paper transition-transform ${
+                    showHighlights ? "left-5" : "left-0.5"
+                  }`}
+                />
+              </button>
+            </div>
+
             {/* Matched */}
-            {result.matchedKeywords.length > 0 && (
+            {keywordResults.matchedKeywords.length > 0 && (
               <div>
                 <h4 className="label-mono text-xs text-success mb-2">
-                  MATCHED ({result.matchedKeywords.length})
+                  MATCHED ({keywordResults.matchedKeywords.length})
                 </h4>
                 <div className="space-y-1.5">
-                  {result.matchedKeywords.map((match) => (
+                  {keywordResults.matchedKeywords.map((match) => (
                     <div
                       key={match.keyword}
                       className="flex items-center justify-between border-l-[2px] border-success bg-success/5 px-3 py-2 text-sm"
                     >
-                      <span className="font-medium text-ink">{match.keyword}</span>
+                      <span className="font-medium text-ink">
+                        {match.keyword}
+                      </span>
                       <div className="flex items-center gap-2">
                         <span className="label-mono text-[10px] text-graphite">
                           {match.count}×
@@ -149,13 +192,13 @@ export function KeywordPanel() {
             )}
 
             {/* Missing */}
-            {result.missingKeywords.length > 0 && (
+            {keywordResults.missingKeywords.length > 0 && (
               <div>
                 <h4 className="label-mono text-xs text-danger mb-2">
-                  MISSING ({result.missingKeywords.length})
+                  MISSING ({keywordResults.missingKeywords.length})
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
-                  {result.missingKeywords.map((keyword) => (
+                  {keywordResults.missingKeywords.map((keyword) => (
                     <span
                       key={keyword}
                       className="px-2 py-1 bg-danger/5 text-danger text-xs border border-danger/20 rounded-[2px]"
@@ -195,7 +238,12 @@ function flattenResumeContent(content: any): string {
           parts.push(item.category, ...item.skills);
           break;
         case "projects":
-          parts.push(item.name, item.description, ...item.techStack, ...item.bullets);
+          parts.push(
+            item.name,
+            item.description,
+            ...item.techStack,
+            ...item.bullets,
+          );
           break;
         case "certifications":
           parts.push(item.name, item.issuer);

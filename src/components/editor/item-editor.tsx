@@ -5,6 +5,7 @@ import type { SectionItem } from "@/types/resume";
 import { generateId } from "@/lib/id";
 import { Trash2, Plus } from "lucide-react";
 import { MonthYearPicker } from "@/components/editor/date-picker";
+import { RichTextArea } from "@/components/ui/rich-textarea";
 
 interface ItemEditorProps {
   sectionId: string;
@@ -217,7 +218,9 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
               <input
                 type="text"
                 value={(item as any).name}
-                onChange={(e) => updateItem(sectionId, item.id, { name: e.target.value })}
+                onChange={(e) =>
+                  updateItem(sectionId, item.id, { name: e.target.value })
+                }
                 placeholder="Project Name"
                 className="input-ruled w-full"
               />
@@ -227,7 +230,9 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
               <input
                 type="url"
                 value={(item as any).url || ""}
-                onChange={(e) => updateItem(sectionId, item.id, { url: e.target.value })}
+                onChange={(e) =>
+                  updateItem(sectionId, item.id, { url: e.target.value })
+                }
                 placeholder="Project URL (optional)"
                 className="input-ruled w-full"
               />
@@ -237,7 +242,9 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
             <label className="label-mono block mb-1">DESCRIPTION</label>
             <textarea
               value={(item as any).description}
-              onChange={(e) => updateItem(sectionId, item.id, { description: e.target.value })}
+              onChange={(e) =>
+                updateItem(sectionId, item.id, { description: e.target.value })
+              }
               placeholder="Project description..."
               rows={2}
               className="input-ruled w-full resize-y"
@@ -246,35 +253,43 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
           <div>
             <label className="label-mono block mb-1">TECH STACK</label>
             <div className="flex flex-wrap gap-2">
-              {((item as any).techStack || []).map((tech: string, index: number) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-1 bg-ash/40 text-ink border border-ash rounded-[2px] px-3 py-1 text-sm hover:border-signal transition-colors"
-                >
-                  <input
-                    type="text"
-                    value={tech}
-                    onChange={(e) => {
-                      const newTech = [...(item as any).techStack];
-                      newTech[index] = e.target.value;
-                      updateItem(sectionId, item.id, { techStack: newTech });
-                    }}
-                    className="bg-transparent border-none focus:outline-none w-20 text-sm"
-                  />
-                  <button
-                    onClick={() => {
-                      const newTech = (item as any).techStack.filter((_: any, i: number) => i !== index);
-                      updateItem(sectionId, item.id, { techStack: newTech });
-                    }}
-                    className="text-graphite hover:text-danger cursor-pointer transition-colors"
-                    aria-label={`Remove ${tech}`}
+              {((item as any).techStack || []).map(
+                (tech: string, index: number) => (
+                  <div
+                    key={index}
+                    className="flex items-center gap-1 bg-ash/40 text-ink border border-ash rounded-[2px] px-3 py-1 text-sm hover:border-signal transition-colors"
                   >
-                    ×
-                  </button>
-                </div>
-              ))}
+                    <input
+                      type="text"
+                      value={tech}
+                      onChange={(e) => {
+                        const newTech = [...(item as any).techStack];
+                        newTech[index] = e.target.value;
+                        updateItem(sectionId, item.id, { techStack: newTech });
+                      }}
+                      className="bg-transparent border-none focus:outline-none w-20 text-sm"
+                    />
+                    <button
+                      onClick={() => {
+                        const newTech = (item as any).techStack.filter(
+                          (_: any, i: number) => i !== index,
+                        );
+                        updateItem(sectionId, item.id, { techStack: newTech });
+                      }}
+                      className="text-graphite hover:text-danger cursor-pointer transition-colors"
+                      aria-label={`Remove ${tech}`}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ),
+              )}
               <button
-                onClick={() => updateItem(sectionId, item.id, { techStack: [...((item as any).techStack || []), ""] })}
+                onClick={() =>
+                  updateItem(sectionId, item.id, {
+                    techStack: [...((item as any).techStack || []), ""],
+                  })
+                }
                 className="flex items-center gap-1 text-xs label-mono text-graphite hover:text-signal border border-dashed border-ash hover:border-signal rounded-[2px] px-3 py-1 cursor-pointer transition-colors"
               >
                 <Plus className="w-3 h-3" />
@@ -299,7 +314,9 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
               <input
                 type="text"
                 value={(item as any).name}
-                onChange={(e) => updateItem(sectionId, item.id, { name: e.target.value })}
+                onChange={(e) =>
+                  updateItem(sectionId, item.id, { name: e.target.value })
+                }
                 placeholder="Certification Name"
                 className="input-ruled w-full"
               />
@@ -309,7 +326,9 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
               <input
                 type="text"
                 value={(item as any).issuer}
-                onChange={(e) => updateItem(sectionId, item.id, { issuer: e.target.value })}
+                onChange={(e) =>
+                  updateItem(sectionId, item.id, { issuer: e.target.value })
+                }
                 placeholder="Issuing Organization"
                 className="input-ruled w-full"
               />
@@ -317,10 +336,14 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="label-mono block mb-1">DATE</label>
-              <MonthYearPicker
-                value={(item as any).date}
-                onChange={(v) => updateItem(sectionId, item.id, { date: v })}
+              <label className="label-mono block mb-1">DESCRIPTION</label>
+              <RichTextArea
+                value={(item as any).description}
+                onChange={(value) =>
+                  updateItem(sectionId, item.id, { description: value })
+                }
+                placeholder="Project description..."
+                rows={2}
               />
             </div>
             <div>
@@ -328,7 +351,9 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
               <input
                 type="url"
                 value={(item as any).url || ""}
-                onChange={(e) => updateItem(sectionId, item.id, { url: e.target.value })}
+                onChange={(e) =>
+                  updateItem(sectionId, item.id, { url: e.target.value })
+                }
                 placeholder="Certificate URL (optional)"
                 className="input-ruled w-full"
               />
@@ -346,19 +371,22 @@ export function ItemEditor({ sectionId, item }: ItemEditorProps) {
             <input
               type="text"
               value={(item as any).title}
-              onChange={(e) => updateItem(sectionId, item.id, { title: e.target.value })}
+              onChange={(e) =>
+                updateItem(sectionId, item.id, { title: e.target.value })
+              }
               placeholder="Title"
               className="input-ruled w-full"
             />
           </div>
           <div>
             <label className="label-mono block mb-1">CONTENT</label>
-            <textarea
+            <RichTextArea
               value={(item as any).content}
-              onChange={(e) => updateItem(sectionId, item.id, { content: e.target.value })}
+              onChange={(value) =>
+                updateItem(sectionId, item.id, { content: value })
+              }
               placeholder="Content..."
               rows={4}
-              className="input-ruled w-full resize-y"
             />
           </div>
           <RemoveButton onClick={() => removeItem(sectionId, item.id)} />
@@ -408,13 +436,15 @@ function BulletEditor({ bullets, onChange }: BulletEditorProps) {
     <div className="space-y-2">
       {bullets.map((bullet, index) => (
         <div key={index} className="flex items-start gap-2">
-          <span className="mt-3 text-signal font-mono text-xs select-none">—</span>
-          <textarea
+          <span className="mt-1.5 text-signal font-mono text-xs select-none">
+            —
+          </span>
+          <RichTextArea
             value={bullet}
-            onChange={(e) => updateBullet(index, e.target.value)}
+            onChange={(value) => updateBullet(index, value)}
             placeholder="Enter bullet point..."
             rows={2}
-            className="input-ruled flex-1 text-sm"
+            className="flex-1 text-sm"
           />
           <button
             onClick={() => removeBullet(index)}

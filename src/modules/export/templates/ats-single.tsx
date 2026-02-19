@@ -27,6 +27,7 @@ import {
   type SizePreset,
   DEFAULT_STYLE,
 } from "@/lib/template-styles";
+import { MarkdownText } from "@/components/pdf/renderer/markdown-text";
 
 interface TemplateProps {
   content: ResumeContent;
@@ -150,7 +151,7 @@ function ExperienceItemComponent({
       {item.bullets.map((bullet, i) => (
         <View key={i} style={styles.bullet}>
           <Text style={styles.bulletDot}>•</Text>
-          <Text style={{ flex: 1 }}>{bullet}</Text>
+          <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
         </View>
       ))}
     </View>
@@ -180,7 +181,7 @@ function EducationItemComponent({
       {item.bullets.map((bullet, i) => (
         <View key={i} style={styles.bullet}>
           <Text style={styles.bulletDot}>•</Text>
-          <Text style={{ flex: 1 }}>{bullet}</Text>
+          <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
         </View>
       ))}
     </View>
@@ -222,9 +223,11 @@ function ProjectsItemComponent({
         )}
       </View>
       {item.description && (
-        <Text style={{ fontSize: 10, marginBottom: 3, lineHeight: 1.3 }}>
+        <MarkdownText
+          style={{ fontSize: 10, marginBottom: 3, lineHeight: 1.3 }}
+        >
           {item.description}
-        </Text>
+        </MarkdownText>
       )}
       {item.techStack.length > 0 && (
         <Text
@@ -236,7 +239,7 @@ function ProjectsItemComponent({
       {item.bullets.map((bullet, i) => (
         <View key={i} style={styles.bullet}>
           <Text style={styles.bulletDot}>•</Text>
-          <Text style={{ flex: 1 }}>{bullet}</Text>
+          <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
         </View>
       ))}
     </View>
@@ -279,9 +282,9 @@ function CustomItemComponent({
   return (
     <View style={styles.item}>
       <Text style={styles.role}>{item.title}</Text>
-      <Text style={{ fontSize: 10, marginTop: 3, lineHeight: 1.4 }}>
+      <MarkdownText style={{ fontSize: 10, marginTop: 3, lineHeight: 1.4 }}>
         {item.content}
-      </Text>
+      </MarkdownText>
     </View>
   );
 }
@@ -363,7 +366,9 @@ export function ATSSingleTemplate({ content }: TemplateProps) {
             </View>
           )}
           {personal.summary && (
-            <Text style={styles.summary}>{personal.summary}</Text>
+            <MarkdownText style={styles.summary}>
+              {personal.summary}
+            </MarkdownText>
           )}
         </View>
 

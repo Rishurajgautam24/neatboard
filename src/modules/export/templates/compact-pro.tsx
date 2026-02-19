@@ -27,6 +27,7 @@ import {
   type SizePreset,
   DEFAULT_STYLE,
 } from "@/lib/template-styles";
+import { MarkdownText } from "@/components/pdf/renderer/markdown-text";
 
 interface TemplateProps {
   content: ResumeContent;
@@ -165,7 +166,7 @@ function ExperienceItemComponent({
           {item.bullets.map((bullet, i) => (
             <View key={i} style={styles.bullet}>
               <Text style={styles.bulletDot}>•</Text>
-              <Text style={{ flex: 1 }}>{bullet}</Text>
+              <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
             </View>
           ))}
         </View>
@@ -233,14 +234,29 @@ function ProjectsItemComponent({
       <View style={styles.itemGrid}>
         <Text style={styles.dateCol}>{item.name}</Text>
         <View style={styles.contentCol}>
-          <Text style={{ fontSize: 9 }}>{item.description}</Text>
+          {item.description && (
+            <MarkdownText style={{ fontSize: 9 }}>
+              {item.description}
+            </MarkdownText>
+          )}
           {item.techStack.length > 0 && (
             <Text
-              style={{ fontSize: 9, color: COLORS.textSecondary, marginTop: 2 }}
+              style={{
+                fontSize: 9,
+                color: COLORS.textSecondary,
+                marginTop: 2,
+                marginBottom: 2,
+              }}
             >
               | {item.techStack.join(", ")}
             </Text>
           )}
+          {item.bullets.map((bullet, i) => (
+            <View key={i} style={styles.bullet}>
+              <Text style={styles.bulletDot}>•</Text>
+              <MarkdownText style={{ flex: 1 }}>{bullet}</MarkdownText>
+            </View>
+          ))}
         </View>
       </View>
     </View>
@@ -287,7 +303,7 @@ function CustomItemComponent({
     <View style={styles.item}>
       <View style={styles.itemGrid}>
         <Text style={styles.skillsCategory}>{item.title}</Text>
-        <Text style={styles.skillsList}>{item.content}</Text>
+        <MarkdownText style={styles.skillsList}>{item.content}</MarkdownText>
       </View>
     </View>
   );
@@ -345,7 +361,9 @@ export function CompactProTemplate({ content }: TemplateProps) {
           <View style={styles.headerLeft}>
             <Text style={styles.name}>{personal.name || "Your Name"}</Text>
             {personal.summary && (
-              <Text style={styles.summary}>{personal.summary}</Text>
+              <MarkdownText style={styles.summary}>
+                {personal.summary}
+              </MarkdownText>
             )}
           </View>
           <View style={styles.headerRight}>

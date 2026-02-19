@@ -3,12 +3,19 @@
 import { useState } from "react";
 import { useEditorStore } from "@/store/editor.store";
 import { Plus, Trash2 } from "lucide-react";
+import { RichTextArea } from "@/components/ui/rich-textarea";
 
 /** Simple email regex for on-blur validation */
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function PersonalInfoEditor() {
-  const { content, updatePersonal, addPersonalLink, removePersonalLink, updatePersonalLink } = useEditorStore();
+  const {
+    content,
+    updatePersonal,
+    addPersonalLink,
+    removePersonalLink,
+    updatePersonalLink,
+  } = useEditorStore();
   const [emailError, setEmailError] = useState("");
   const [urlErrors, setUrlErrors] = useState<Record<string, string>>({});
 
@@ -32,7 +39,10 @@ export function PersonalInfoEditor() {
 
   const handleUrlBlur = (linkId: string, url: string) => {
     if (url && !url.startsWith("http://") && !url.startsWith("https://")) {
-      setUrlErrors((prev) => ({ ...prev, [linkId]: "URL must start with http:// or https://" }));
+      setUrlErrors((prev) => ({
+        ...prev,
+        [linkId]: "URL must start with http:// or https://",
+      }));
     } else {
       setUrlErrors((prev) => {
         const next = { ...prev };
@@ -112,11 +122,10 @@ export function PersonalInfoEditor() {
         {/* Summary */}
         <div>
           <label className="label-mono block mb-1">PROFESSIONAL SUMMARY</label>
-          <textarea
+          <RichTextArea
             value={personal.summary}
-            onChange={(e) => updatePersonal("summary", e.target.value)}
+            onChange={(value) => updatePersonal("summary", value)}
             rows={3}
-            className="input-ruled w-full resize-y min-h-[80px]"
             placeholder="Brief summary of your professional background..."
           />
         </div>
@@ -131,7 +140,9 @@ export function PersonalInfoEditor() {
                   <input
                     type="text"
                     value={link.label}
-                    onChange={(e) => updatePersonalLink(link.id, "label", e.target.value)}
+                    onChange={(e) =>
+                      updatePersonalLink(link.id, "label", e.target.value)
+                    }
                     placeholder="Label (e.g., LinkedIn)"
                     className="input-ruled flex-1"
                   />
@@ -161,7 +172,9 @@ export function PersonalInfoEditor() {
                   </button>
                 </div>
                 {urlErrors[link.id] && (
-                  <p className="mt-1 text-xs text-danger pl-0">{urlErrors[link.id]}</p>
+                  <p className="mt-1 text-xs text-danger pl-0">
+                    {urlErrors[link.id]}
+                  </p>
                 )}
               </div>
             ))}

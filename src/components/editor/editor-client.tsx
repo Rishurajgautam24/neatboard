@@ -22,7 +22,7 @@ export function EditorClient({ version }: EditorClientProps) {
   const { setVersion } = useEditorStore();
   const [showKeywordPanel, setShowKeywordPanel] = useState(false);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
-  const [editorFraction, setEditorFraction] = useState(0.5);
+  const [editorFraction, setEditorFraction] = useState(0.4);
   useAutosave();
 
   useEffect(() => {

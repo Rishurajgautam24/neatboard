@@ -27,6 +27,9 @@ const TEMPLATES = [
   { id: "ats-single", name: "ATS Single Column" },
   { id: "modern-two-col", name: "Modern Two Column" },
   { id: "compact-pro", name: "Compact Professional" },
+  { id: "creative-portfolio", name: "Creative Portfolio" },
+  { id: "executive-minimal", name: "Executive Minimal" },
+  { id: "tech-modern", name: "Tech Modern" },
 ];
 
 interface ToolbarProps {
