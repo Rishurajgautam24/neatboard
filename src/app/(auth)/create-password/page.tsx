@@ -89,7 +89,7 @@ export default function CreatePasswordPage() {
         throw new Error(result.error || "Failed to set password");
       }
 
-      router.push("/dashboard");
+      router.push("/welcome");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
@@ -97,8 +97,6 @@ export default function CreatePasswordPage() {
       setIsLoading(false);
     }
   };
-
-
 
   if (sessionLoading) {
     return (
@@ -208,7 +206,9 @@ export default function CreatePasswordPage() {
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-graphite hover:text-ink transition-colors cursor-pointer"
-              aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+              aria-label={
+                showConfirmPassword ? "Hide password" : "Show password"
+              }
             >
               {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
@@ -224,8 +224,6 @@ export default function CreatePasswordPage() {
           SAVE PASSWORD <ArrowRight size={16} />
         </Button>
       </form>
-
-
     </div>
   );
 }

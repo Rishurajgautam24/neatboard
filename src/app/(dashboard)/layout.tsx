@@ -1,6 +1,7 @@
 import { requireAuth } from "@/actions/auth.actions";
+import { isAdmin } from "@/lib/admin-auth";
 import Link from "next/link";
-import { LogOut, User } from "lucide-react";
+import { LogOut, User, Briefcase, Shield } from "lucide-react";
 import { LogoutButton } from "@/components/dashboard/logout-button";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 
@@ -10,6 +11,7 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireAuth();
+  const admin = await isAdmin();
 
   return (
     <div className="min-h-screen bg-paper">
@@ -25,6 +27,28 @@ export default async function DashboardLayout({
             </Link>
 
             <div className="flex items-center gap-3 sm:gap-5">
+              <Link
+                href="/board/jobs"
+                className="flex items-center gap-1.5 text-white/50 hover:text-white transition-colors"
+                title="NeatBoard - Job Board"
+              >
+                <Briefcase size={16} strokeWidth={1.5} />
+                <span className="text-xs font-mono uppercase tracking-widest hidden sm:inline">
+                  Jobs
+                </span>
+              </Link>
+              {admin && (
+                <Link
+                  href="/admin/dashboard"
+                  className="flex items-center gap-1.5 text-signal hover:text-white transition-colors"
+                  title="Admin Portal"
+                >
+                  <Shield size={16} strokeWidth={1.5} />
+                  <span className="text-xs font-mono uppercase tracking-widest hidden sm:inline">
+                    Admin
+                  </span>
+                </Link>
+              )}
               <Link
                 href="/profile"
                 className="flex items-center gap-2 text-white/50 hover:text-white transition-colors group"

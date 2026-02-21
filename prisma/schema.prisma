@@ -6,60 +6,69 @@ datasource db {
   provider = "postgresql"
 }
 
-// ─────────────────────────────────────────────
-// USER
-// ─────────────────────────────────────────────
-
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String?
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  // Relations
-  resumes       Resume[]
-  sessions      Session[]
-  accounts      Account[]
+  id                    String             @id @default(cuid())
+  email                 String             @unique
+  name                  String?
+  emailVerified         Boolean            @default(false)
+  image                 String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  domain                String?
+  neatboardRole         NeatboardRole      @default(CANDIDATE)
+  onboardingCompleted   Boolean            @default(false)
+  subscriptionExpiresAt DateTime?
+  subscriptionStatus    SubscriptionStatus @default(FREE)
+  
+  lastLoginAt           DateTime?
+  loginCount            Int                @default(0)
+  suspendedAt           DateTime?
+  suspendedBy           String?
+  
+  accounts              Account[]
+  applications          Application[]
+  candidateProfile      CandidateProfile?
+  referralMatches       ReferralMatch[]
+  referralRequestsSent  ReferralRequest[]  @relation("CandidateRequests")
+  referralRequestsRecv  ReferralRequest[]  @relation("ReferrerRequests")
+  referrerProfile       ReferrerProfile?
+  resumes               Resume[]
+  savedJobs             SavedJob[]
+  sessions              Session[]
+  adminAuditLogs       AdminAuditLog[]    @relation("AdminLogs")
 
   @@map("users")
 }
 
-// ─────────────────────────────────────────────
-// BETTER AUTH TABLES
-// ─────────────────────────────────────────────
-
 model Session {
-  id           String   @id @default(cuid())
-  userId       String
-  token        String   @unique
-  expiresAt    DateTime
-  ipAddress    String?
-  userAgent    String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("sessions")
 }
 
 model Account {
-  id                String   @id @default(cuid())
-  userId            String
-  accountId         String
-  providerId        String
-  accessToken       String?
-  refreshToken      String?
+  id                    String    @id @default(cuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
   accessTokenExpiresAt  DateTime?
   refreshTokenExpiresAt DateTime?
-  scope             String?
-  idToken           String?
-  password          String?
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope                 String?
+  idToken               String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("accounts")
 }
@@ -75,28 +84,18 @@ model Verification {
   @@map("verifications")
 }
 
-// ─────────────────────────────────────────────
-// RESUME
-// ─────────────────────────────────────────────
-
 model Resume {
   id        String          @id @default(cuid())
   userId    String
   title     String
   createdAt DateTime        @default(now())
   updatedAt DateTime        @updatedAt
-
-  // Relations
-  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   versions  ResumeVersion[]
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("resumes")
 }
-
-// ─────────────────────────────────────────────
-// RESUME VERSION
-// ─────────────────────────────────────────────
 
 model ResumeVersion {
   id             String   @id @default(cuid())
@@ -104,32 +103,377 @@ model ResumeVersion {
   label          String   @default("Master")
   jobTitle       String?
   companyName    String?
-  jobDescription String?  @db.Text
-  content        Json     @db.JsonB
+  jobDescription String?
+  content        Json
   templateId     String   @default("ats-single")
   isMaster       Boolean  @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
-
-  // Relations
   resume         Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
 
   @@index([resumeId])
   @@map("resume_versions")
 }
 
-// ─────────────────────────────────────────────
-// TEMPLATE (Seed Data)
-// ─────────────────────────────────────────────
-
 model Template {
-  id           String  @id @default(cuid())
+  id           String   @id @default(cuid())
   name         String
-  slug         String  @unique
+  slug         String   @unique
   description  String?
-  layoutConfig Json    @db.JsonB
-  isDefault    Boolean @default(false)
+  layoutConfig Json
+  isDefault    Boolean  @default(false)
   createdAt    DateTime @default(now())
 
   @@map("templates")
+}
+
+model AllowedDomain {
+  id        String   @id @default(cuid())
+  domain    String   @unique
+  label     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("allowed_domains")
+}
+
+model Company {
+  id               String            @id @default(cuid())
+  name             String
+  slug             String            @unique
+  careerPageUrl    String?
+  logoUrl          String?
+  industry         String?
+  tier             CompanyTier       @default(STANDARD)
+  atsType          AtsType
+  atsIdentifier    String?
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  jobs             Job[]
+  referrerProfiles ReferrerProfile[]
+  scrapeLogs       ScrapeLog[]
+
+  @@map("companies")
+}
+
+model Job {
+  id              String           @id @default(cuid())
+  companyId       String
+  externalId      String
+  title           String
+  location        String?
+  locationType    LocationType?
+  employmentType  EmploymentType?
+  experienceLevel ExperienceLevel?
+  department      String?
+  description     String?
+  requirements    String?
+  applicationUrl  String
+  postedDate      DateTime?
+  scrapedAt       DateTime         @default(now())
+  hash            String           @unique
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  applications    Application[]
+  company         Company          @relation(fields: [companyId], references: [id])
+  savedBy         SavedJob[]
+
+  @@index([companyId])
+  @@index([postedDate])
+  @@index([location])
+  @@index([employmentType])
+  @@index([experienceLevel])
+  @@index([isActive])
+  @@map("jobs")
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, jobId])
+  @@index([userId])
+  @@map("saved_jobs")
+}
+
+model Application {
+  id              String                    @id @default(cuid())
+  userId          String
+  jobId           String?
+  resumeVersionId String?
+  manualTitle     String?
+  manualCompany   String?
+  manualUrl       String?
+  stage           ApplicationStage          @default(APPLIED)
+  appliedDate     DateTime                  @default(now())
+  notes           String?
+  followUpDate    DateTime?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  stageHistory    ApplicationStageHistory[]
+  job             Job?                      @relation(fields: [jobId], references: [id])
+  user            User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([stage])
+  @@map("applications")
+}
+
+model ApplicationStageHistory {
+  id            String            @id @default(cuid())
+  applicationId String
+  fromStage     ApplicationStage?
+  toStage       ApplicationStage
+  changedAt     DateTime          @default(now())
+  note          String?
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId])
+  @@map("application_stage_history")
+}
+
+model ReferrerProfile {
+  id                 String             @id @default(cuid())
+  userId             String             @unique
+  companyId          String
+  jobTitle           String
+  department         String?
+  linkedinUrl        String?
+  verificationStatus VerificationStatus @default(PENDING)
+  verificationNote   String?
+  isActive           Boolean            @default(false)
+  targetSkills       String[]
+  minExperience      Int                @default(0)
+  maxExperience      Int                @default(50)
+  monthlyLimit       Int                @default(5)
+  referralsThisMonth Int                @default(0)
+  notes              String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  referralMatches    ReferralMatch[]
+  referralRequests   ReferralRequest[]
+  company            Company            @relation(fields: [companyId], references: [id])
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([verificationStatus])
+  @@index([isActive])
+  @@map("referrer_profiles")
+}
+
+model ReferralRequest {
+  id                    String                @id @default(cuid())
+  referrerProfileId     String
+  candidateId           String
+  status                ReferralRequestStatus @default(PENDING)
+  paymentRequired       Boolean               @default(true)
+  paymentAmount         Int?
+  paymentStatus         PaymentStatus         @default(NOT_REQUIRED)
+  stripePaymentIntentId String?
+  candidateMessage      String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  completedAt           DateTime?
+  referrerUserId        String
+  candidate             User                  @relation("CandidateRequests", fields: [candidateId], references: [id])
+  referrerProfile       ReferrerProfile       @relation(fields: [referrerProfileId], references: [id])
+  referrer              User                  @relation("ReferrerRequests", fields: [referrerUserId], references: [id])
+
+  @@index([referrerProfileId])
+  @@index([candidateId])
+  @@index([status])
+  @@map("referral_requests")
+}
+
+model ReferralMatch {
+  id                 String          @id @default(cuid())
+  referrerProfileId  String
+  candidateId        String
+  matchScore         Int
+  notificationSent   Boolean         @default(false)
+  candidateResponded Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+  candidate          User            @relation(fields: [candidateId], references: [id])
+  referrerProfile    ReferrerProfile @relation(fields: [referrerProfileId], references: [id])
+
+  @@unique([referrerProfileId, candidateId])
+  @@index([candidateId])
+  @@map("referral_matches")
+}
+
+model CandidateProfile {
+  id              String                @id @default(cuid())
+  userId          String                @unique
+  targetCompanies String[]
+  targetRoles     String[]
+  skills          String[]
+  yearsExperience Int                   @default(0)
+  location        String?
+  resumeUrl       String?
+  notifyMatches   Boolean               @default(true)
+  notifyFrequency NotificationFrequency @default(WEEKLY)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("candidate_profiles")
+}
+
+model ScrapeLog {
+  id              String       @id @default(cuid())
+  companyId       String
+  triggeredBy     String       @default("cron")
+  status          ScrapeStatus @default(RUNNING)
+  jobsFetched     Int?
+  jobsInserted    Int?
+  jobsUpdated     Int?
+  jobsDeactivated Int?
+  errorMessage    String?
+  startedAt       DateTime     @default(now())
+  completedAt     DateTime?
+  company         Company      @relation(fields: [companyId], references: [id])
+
+  @@index([companyId])
+  @@index([startedAt])
+  @@map("scrape_logs")
+}
+
+enum NeatboardRole {
+  CANDIDATE
+  REFERRER
+  BOTH
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  FREE
+  PREMIUM
+}
+
+enum CompanyTier {
+  TIER1
+  STANDARD
+  STARTUP
+}
+
+enum AtsType {
+  GREENHOUSE
+  LEVER
+  WORKDAY
+  TALEO
+  ASHBY
+  CUSTOM
+}
+
+enum LocationType {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+
+enum ExperienceLevel {
+  ENTRY
+  MID
+  SENIOR
+  LEAD
+  EXECUTIVE
+}
+
+enum ApplicationStage {
+  APPLIED
+  PHONE_SCREEN
+  INTERVIEW
+  OFFER
+  REJECTED
+  WITHDRAWN
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum ReferralRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  REFERRED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  NOT_REQUIRED
+  PENDING
+  COMPLETED
+  REFUNDED
+  FAILED
+}
+
+enum NotificationFrequency {
+  INSTANT
+  DAILY
+  WEEKLY
+}
+
+enum ScrapeStatus {
+  RUNNING
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+// ─────────────────────────────────────────────
+// ADMIN MODELS
+// ─────────────────────────────────────────────
+
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  adminId     String
+  action      String
+  targetType  String
+  targetId    String?
+  details     Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  admin       User     @relation("AdminLogs", fields: [adminId], references: [id])
+
+  @@index([adminId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}
+
+model PlatformSettings {
+  id                      String   @id @default("default")
+  platformName            String   @default("NeatBoard")
+  platformLogo            String?
+  defaultReferralPrice    Int      @default(5000)
+  referralPriceEnabled   Boolean  @default(true)
+  maxReferrersPerUser    Int      @default(3)
+  scrapeScheduleCron     String   @default("0 */6 * * *")
+  emailNotificationsEnabled Boolean @default(true)
+  supportEmail           String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@map("platform_settings")
 }

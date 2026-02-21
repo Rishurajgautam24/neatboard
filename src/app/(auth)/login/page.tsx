@@ -37,7 +37,7 @@ export default function LoginPage() {
     try {
       await signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/welcome",
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Google sign-in failed");
@@ -70,7 +70,7 @@ export default function LoginPage() {
         throw new Error(errorMessage);
       }
 
-      router.push("/dashboard");
+      router.push("/welcome");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
