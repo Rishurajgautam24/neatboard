@@ -71,6 +71,7 @@ How-to guides for common tasks.
 | Document                                          | Description                         | Audience           |
 | ------------------------------------------------- | ----------------------------------- | ------------------ |
 | [Developer Setup](./06-guides/developer-setup.md) | Local development setup             | Developers         |
+| [Docker Setup](./06-guides/docker.md)             | Run entire app with Docker          | Developers, Teams  |
 | [Deployment Guide](./06-guides/deployment.md)     | Production deployment instructions  | DevOps             |
 | [Scraper Configuration](./06-guides/scraper.md)   | Job scraper setup and configuration | DevOps, Operations |
 
